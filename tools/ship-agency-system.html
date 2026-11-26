@@ -488,6 +488,11 @@
   .quote .q-fee td.q-cur{text-align:center;color:#1d2939}
   .quote .q-fee th{white-space:nowrap}
   .quote .q-fee .col-chk{width:30px;text-align:center}
+  
+  .quote .q-fee .col-ctm{width:34px;text-align:center;white-space:nowrap;font-size:11px}
+  .quote .q-fee tr.ctm-row td{background:#fffbeb}
+  .quote .q-fee tr.ctm-row td.col-item{position:relative}
+  .quote .q-fee .col-ctm input{cursor:pointer}
   .quote .q-fee .col-del{width:34px;text-align:center}
   
   .quote .q-fee .col-doc{width:1%;white-space:nowrap;text-align:center}
@@ -612,6 +617,7 @@
     .quote input::-webkit-input-placeholder{color:transparent !important}
     .quote select{border:none !important;background:transparent !important;padding:0 !important;height:auto !important;color:#1d2939 !important;font-size:13px !important;-webkit-appearance:none;appearance:none}
     .quote .q-fee th.col-chk,.quote .q-fee td.col-chk,
+    .quote .q-fee th.col-ctm,.quote .q-fee td.col-ctm,
     .quote .q-fee th.col-del,.quote .q-fee td.col-del,
     .quote .q-fee th.col-drag,.quote .q-fee td.col-drag{display:none !important}
     
@@ -691,16 +697,20 @@
   .crew-section{margin-top:8px;overflow-x:auto}
   .crew-h{font-weight:600;font-size:13px;color:#333;margin-bottom:6px;border-left:3px solid var(--brand);padding-left:7px}
   .crew-empty{color:#999;font-size:12px;padding:4px 0}
-  .crew-row{display:grid;grid-template-columns:22px repeat(10,minmax(80px,1fr)) 30px;gap:6px;align-items:end;margin-bottom:6px}
-  .crew-del{display:flex;align-items:flex-end;justify-content:center;padding-bottom:1px}
-  .crew-del button{width:26px;height:30px;border:1px solid #fecaca;background:#fff;color:#dc2626;border-radius:6px;
-    cursor:pointer;font-size:13px;line-height:1;padding:0;font-family:inherit}
-  .crew-del button:hover{background:#fee2e2}
-  .crew-idx{font-size:12px;color:#888;text-align:center;padding-bottom:7px}
-  .crew-row .cr-cell{display:flex;flex-direction:column;gap:2px;min-width:0}
-  .crew-row .cr-lab{font-size:11px;color:#777}
-  .crew-row .cr-cell input,.crew-row .cr-cell select{padding:6px 7px;border:1px solid var(--line);border-radius:6px;font-size:13px;width:100%;box-sizing:border-box}
-  .crew-table{border-collapse:collapse;width:100%;font-size:13px;margin-top:4px}
+  
+  .crew-edit{border-collapse:collapse;width:auto;font-size:13px;margin-top:4px}
+  .crew-edit th,.crew-edit td{border:1px solid var(--line);padding:4px 6px;white-space:nowrap}
+  .crew-edit th{background:#f3f5f7;font-weight:600;color:#444;font-size:11px;text-align:center}
+  .crew-edit td input,.crew-edit td select{padding:5px 6px;border:1px solid var(--line);border-radius:5px;font-size:13px;box-sizing:border-box;field-sizing:content;min-width:56px}
+  .crew-edit td select{min-width:72px}
+  .crew-edit .crew-idx{color:#888;font-size:12px;text-align:center}
+  .crew-edit .crew-del button{width:22px;height:26px;border:1px solid #fecaca;background:#fff;color:#dc2626;border-radius:5px;
+    cursor:pointer;font-size:12px;line-height:1;padding:0;font-family:inherit}
+  .crew-edit .crew-del button:hover{background:#fee2e2}
+  .crew-edit tbody tr.crew-drag-src{opacity:.4}
+  .crew-edit tbody tr.crew-drag-over td{background:#e8f0fe;box-shadow:inset 0 2px 0 #1a56b0}
+  .crew-grip{cursor:grab;color:#999;user-select:none;padding-right:3px;font-size:13px}
+  .crew-table{border-collapse:collapse;width:auto;font-size:13px;margin-top:4px}
   .crew-table th,.crew-table td{border:1px solid var(--line);padding:5px 8px;text-align:left;white-space:nowrap}
   .crew-table th{background:#f3f5f7;font-weight:600;color:#444}
   .crew-actions{margin-top:10px}
@@ -710,6 +720,9 @@
   .sp-counts{display:flex;gap:18px;flex-wrap:wrap;margin-bottom:8px;font-size:13px;color:#555}
   .sp-counts label{display:inline-flex;align-items:center;gap:6px}
   .sp-num{width:64px;padding:5px 8px;border:1px solid var(--brand);border-radius:6px;font-size:14px}
+  .sp-wbar{display:inline-block;margin:2px 0 6px;padding:5px 10px;background:#eef4ff;border:1px solid #cfe0ff;border-radius:6px;font-size:12.5px;color:#1a56b0}
+  .sp-wbar b{font-weight:600}
+  .sp-edit tfoot td,.sp-table tfoot td{border:1px solid var(--line);background:#f7f9fc;padding:4px 6px;font-size:12.5px}
   .sp-sec{margin-top:10px;overflow-x:auto}
   .sp-sec:first-of-type{margin-top:4px}
   .sp-h{font-weight:600;font-size:13px;color:#333;margin-bottom:6px;border-left:3px solid var(--brand);padding-left:7px}
@@ -729,6 +742,10 @@
   .sp-edit td input{padding:5px 6px;border:1px solid var(--line);border-radius:5px;font-size:13px;box-sizing:border-box;field-sizing:content;min-width:52px}
   .sp-edit .sp-del button{width:22px;height:26px;border:1px solid #fecaca;background:#fff;color:#dc2626;border-radius:5px;cursor:pointer;font-size:12px;line-height:1;padding:0;font-family:inherit}
   .sp-edit .sp-del button:hover{background:#fee2e2}
+  
+  .sp-edit tbody tr.sp-drag-src{opacity:.4}
+  .sp-edit tbody tr.sp-drag-over td{background:#e8f0fe;box-shadow:inset 0 2px 0 #1a56b0}
+  .sp-grip{cursor:grab;color:#999;user-select:none;padding-right:3px;font-size:13px}
   .sp-table{border-collapse:collapse;width:auto;font-size:13px;margin-top:4px}
   .sp-table th,.sp-table td{border:1px solid var(--line);padding:5px 8px;text-align:left;white-space:nowrap}
   .sp-table th{background:#f3f5f7;font-weight:600;color:#444}
@@ -2599,7 +2616,7 @@ function profitHTML(s){
   var q = s.quote;
   if(!q || !q.items || !q.items.length)
     return '<div class="profit-empty">当前航次尚未生成并保存报价单，无法核算毛利。请先在报价单中点击「💾 保存」。</div>';
-  var m = quoteMath(q.items, q.currency);
+  var m = quoteMathForProfit(q.items, q.currency);
   if(!m.hasQuote && !m.hasCost)
     return '<div class="profit-empty">该报价单尚未填写单价与成本，无法核算毛利。</div>';
   function card(k,v,cls){ return '<div class="profit-card'+(cls?" "+cls:"")+'"><div class="pk">'+k+'</div><div class="pv">'+v+'</div></div>'; }
@@ -2644,15 +2661,21 @@ function reimbByPerson(list){
 }
 
 function reimbCost(s){
-  var q=s.quote, cur=(q&&q.currency)||"CNY";
+  var q=s.quote;
+  var ids=(q&&q.docs&&q.docs.length)?q.docs.slice():["A"];
+  var dm=(q&&q.docMeta&&q.docMeta[ids[0]])||null;
+  var cur=(dm&&dm.cur==="USD")?"USD":((dm&&dm.cur==="CNY")?"CNY":((q&&q.currency)||"CNY"));
   if(!q||!q.items||!q.items.length) return {has:false,sum:0,cur:cur};
-  var m=quoteMath(q.items,cur);
+  var m=quoteMathForProfit(q.items,cur);
   return {has:m.hasCost,sum:m.costSum,cur:m.currency};
 }
 
 function reimbRateInfo(s){
   var c=reimbCost(s), q=s.quote||{};
-  var fx=parseFloat(String(q.fxRate==null?"":q.fxRate).replace(/[^0-9.]/g,""));
+  var ids=(q.docs&&q.docs.length)?q.docs.slice():["A"];
+  var dm=(q.docMeta&&q.docMeta[ids[0]])||null;
+  var fxRaw=(dm && dm.fx!=null) ? dm.fx : q.fxRate;
+  var fx=parseFloat(String(fxRaw==null?"":fxRaw).replace(/[^0-9.]/g,""));
   var ok=fx>0;
   return {cur:c.cur, fx:(ok?fx:0), usd:(c.cur==="USD"), missing:(c.cur==="USD" && !ok)};
 }
@@ -2981,19 +3004,19 @@ function renderSettle(){
   }
   
   list.forEach(function(s){
-    var q=s.quote; var cur=(q&&q.currency)||"CNY"; var m=quoteMath((q&&q.items)||[],cur);
-    s.__cost   = m.hasCost  ? m.costSum  : null;
-    s.__quote  = m.hasQuote ? m.quoteSum : null;
-    s.__profit = (m.hasCost && m.hasQuote) ? m.margin : null;
+    var m=settleDocMath(s.quote);
+    s.__cost   = m.has  ? m.cost  : null;
+    s.__quote  = m.has  ? m.quote : null;
+    s.__profit = (m.has && !m.missing) ? round2(m.quote-m.cost) : null;
   });
   list = applySort("settle", list);
   var rows = list.map(function(s){
-    var q=s.quote;
-    var cur = (q && q.currency) || "CNY";
-    var m = quoteMath((q&&q.items)||[], cur);
-    var costTxt  = m.hasCost  ? (fmtMoney(m.costSum)+" "+cur)  : "—";
-    var quoteTxt = m.hasQuote ? (fmtMoney(m.quoteSum)+" "+cur) : "—";
-    var profitTxt= (m.hasCost && m.hasQuote) ? (fmtMoney(m.margin)+" "+cur+" ("+m.rate.toFixed(1)+"%)") : "—";
+    var m = settleDocMath(s.quote);
+    var profit = round2(m.quote-m.cost);
+    var rate = m.quote>0 ? (profit/m.quote*100) : 0;
+    var costTxt  = m.has  ? (fmtMoney(m.cost)+" RMB")  : "—";
+    var quoteTxt = m.has  ? (fmtMoney(m.quote)+" RMB") : "—";
+    var profitTxt= (m.has && !m.missing) ? (fmtMoney(profit)+" RMB ("+rate.toFixed(1)+"%)") : (m.missing?"汇率缺失":"—");
     return '<tr onclick="previewInvoice('+s.id+')" style="cursor:pointer">'+
       '<td>'+esc(s.cn||"")+(s.en?' <span class="en">'+esc(s.en)+'</span>':'')+'</td>'+
       '<td>'+esc(s.principal||"—")+'</td>'+
@@ -3016,19 +3039,11 @@ function settleSummaryHTML(list){
   var cost=0, quote=0, has=false;   
   var nofx=[];                      
   list.forEach(function(s){
-    var q=s.quote; if(!q) return;
-    var cur=(q.currency)||"CNY";
-    var m=quoteMath((q.items)||[],cur);
-    if(!m.hasCost && !m.hasQuote) return;
-    if(cur==="USD"){
-      var fx=parseFloat(String(q.fxRate==null?"":q.fxRate).replace(/[^0-9.]/g,""));
-      if(!(fx>0)){ nofx.push(s.cn||s.en||("航次#"+s.id)); return; }
-      if(m.hasCost){ cost+=m.costSum*fx; has=true; }
-      if(m.hasQuote){ quote+=m.quoteSum*fx; has=true; }
-    }else{
-      if(m.hasCost){ cost+=m.costSum; has=true; }
-      if(m.hasQuote){ quote+=m.quoteSum; has=true; }
-    }
+    var m=settleDocMath(s.quote);
+    if(!m.has) return;
+    if(m.missing){ nofx.push((s.cn||s.en||("航次#"+s.id))+"（单据 "+m.missingDocs.join(",")+" 缺汇率）"); }
+    
+    cost+=m.cost; quote+=m.quote; has=true;
   });
   if(!has && !nofx.length) return '';
   cost=round2(cost); quote=round2(quote);
@@ -3047,7 +3062,7 @@ function settleSummaryHTML(list){
       '<span>未折算计入上方 RMB 统计（报价单未填汇率）：</span>'+
       '<span class="ss-note">'+esc(nofx.join("、"))+'</span></div>';
   }
-  return '<div class="settle-sum"><div class="ss-title">统计（所选区间，USD 按各航次汇率折算为 RMB）</div>'+rows+'</div>';
+  return '<div class="settle-sum"><div class="ss-title">统计（所选区间，USD 单据按各自汇率折算为 RMB；多单据航次逐单折算后汇总）</div>'+rows+'</div>';
 }
 
 function previewInvoice(id){
@@ -3096,12 +3111,30 @@ var quoteItemSeq = 0;
 
 var quoteDocIds = ["A"];      
 var quoteActiveDoc = "A";    
+
+var quoteDocMeta = {A:{cur:"CNY", fx:""}};
+function qDocMeta(id){ if(!quoteDocMeta[id]) quoteDocMeta[id]={cur:"CNY",fx:""}; return quoteDocMeta[id]; }
+function qDocCur(id){ var c=qDocMeta(id).cur; return (c==="USD")?"USD":"CNY"; }
+function qDocFx(id){ return qDocMeta(id).fx||""; }
+
+function syncDocCurrencyToGlobal(){
+  quoteCurrency = qDocCur(quoteActiveDoc);
+  quoteFxRate = qDocFx(quoteActiveDoc);
+}
+
+function switchQuoteDoc(id){
+  if(quoteDocIds.indexOf(id)<0) return;
+  qDocMeta(quoteActiveDoc).cur = quoteCurrency;
+  qDocMeta(quoteActiveDoc).fx = quoteFxRate;
+  quoteActiveDoc = id;
+  syncDocCurrencyToGlobal();
+}
 var DOC_COLORS = ["#378add","#1d9e75","#7f77dd","#ba7517","#c0392b","#0f766e"];
 function qDocColor(id){ var i=quoteDocIds.indexOf(id); return DOC_COLORS[(i<0?0:i)%DOC_COLORS.length]; }
 
 function qDocOf(f){ return (f && f.doc && quoteDocIds.indexOf(f.doc)>=0) ? f.doc : quoteDocIds[0]; }
 function qDocItems(id){ return quoteItems.filter(function(f){ return qDocOf(f)===id; }); }
-function qDocMath(id){ return quoteMath(qDocItems(id), quoteCurrency); }
+function qDocMath(id){ return quoteMath(qDocItems(id), qDocCur(id)); }
 
 function qItemBlank(f){
   return !String(f.item==null?"":f.item).trim() && !String(f.unit==null?"":f.unit).trim() &&
@@ -3118,7 +3151,7 @@ function renderQuoteDocBar(){
     html+='<span class="q-docchip'+(id===quoteActiveDoc?' on':'')+'" onclick="focusQuoteDoc(\''+id+'\')" title="点击聚焦该单据（后续新增的收费项归入它）">'+
       '<span class="dot" style="background:'+qDocColor(id)+'"></span>'+
       '<b>单据 '+esc(id)+'</b>'+
-      '<span class="amt">'+fmtMoney(m.quoteSum)+' '+esc(quoteCurrency)+' · '+n+' 项</span>'+
+      '<span class="amt">'+fmtMoney(m.quoteSum)+' '+esc(qDocCur(id))+' · '+n+' 项</span>'+
       (quoteDocIds.length>1?'<button type="button" class="x" onclick="event.stopPropagation();delQuoteDoc(\''+id+'\')" title="删除该单据（收费项会并入其它单据）">✕</button>':'')+
     '</span>';
   });
@@ -3134,10 +3167,15 @@ function addQuoteDoc(){
   var id="";
   for(var i=0;i<26;i++){ var c=String.fromCharCode(65+i); if(quoteDocIds.indexOf(c)<0){ id=c; break; } }
   if(!id){ id="D"+(quoteDocIds.length+1); }
+  
+  qDocMeta(quoteActiveDoc).cur = quoteCurrency;
+  qDocMeta(quoteActiveDoc).fx = quoteFxRate;
   quoteDocIds.push(id);
+  quoteDocMeta[id] = {cur:qDocCur(quoteActiveDoc), fx:""};
   quoteActiveDoc=id;
+  syncDocCurrencyToGlobal();
   renderQuoteDocBar(); buildQuoteFeeRows(); renderQuoteTotal();
-  toast("已新增单据 "+id+"，请把需要单独开票的收费项归属改为它");
+  toast("已新增单据 "+id+"，可单独设置币种/汇率；请把要单独开票的收费项归属改为它");
 }
 
 function delQuoteDoc(id){
@@ -3150,7 +3188,9 @@ function delQuoteDoc(id){
     f.doc=fb; return true;            
   });
   quoteDocIds=rest;
+  delete quoteDocMeta[id];
   if(quoteActiveDoc===id) quoteActiveDoc=fb;
+  syncDocCurrencyToGlobal();
   renderQuoteDocBar(); buildQuoteFeeRows(); renderQuoteTotal();
   toast("已删除单据 "+id+"（收费项已并入单据 "+fb+"）");
 }
@@ -3158,13 +3198,21 @@ function delQuoteDoc(id){
 function setQuoteDoc(i,v){
   if(!quoteItems[i]) return;
   quoteItems[i].doc=v;
-  quoteActiveDoc=v;
+  switchQuoteDoc(v);
+  var curSel2=document.getElementById("quote-cur"); if(curSel2) curSel2.value=qDocCur(v);
+  var fx2=document.getElementById("quote-fx"); if(fx2) fx2.value=qDocFx(v);
   buildQuoteFeeRows(); renderQuoteTotal();
 }
 
 function focusQuoteDoc(id){
-  quoteActiveDoc=id;
-  renderQuoteDocBar();
+  switchQuoteDoc(id);
+  
+  var curSel=document.getElementById("quote-cur");
+  if(curSel) curSel.value=qDocCur(id);
+  var fxInp=document.getElementById("quote-fx");
+  if(fxInp) fxInp.value=qDocFx(id);
+  
+  renderQuoteTotal();
   var tb=document.getElementById("quote-fee-body"); if(!tb) return;
   tb.querySelectorAll("tr").forEach(function(tr){
     var td=tr.querySelector("td.col-doc");
@@ -3193,10 +3241,27 @@ function quoteQtySaved(f){
   var qv = String(f.qty==null?"":f.qty).trim();
   return qv !== "" ? f.qty : "1";
 }
+
+function ensureFeeHeaderCTM(){
+  var tbl = document.getElementById("quote-fee-body");
+  if(!tbl || !tbl.closest) return;
+  var table = tbl.closest("table");
+  if(!table) return;
+  var thead = table.querySelector("thead tr");
+  if(!thead || thead.querySelector("th.col-ctm")) return;   
+  var chk = thead.querySelector("th.col-chk");
+  var th = document.createElement("th");
+  th.className = "col-ctm";
+  th.title = "勾选后不计入成本与利润，账单/发票仍显示";
+  th.textContent = "CTM";
+  if(chk && chk.nextSibling) thead.insertBefore(th, chk.nextSibling);
+  else thead.appendChild(th);
+}
 function buildQuoteFeeRows(){
   var tb=document.getElementById("quote-fee-body"); if(!tb) return;
+  ensureFeeHeaderCTM();
   if(!quoteItems.length){
-    tb.innerHTML='<tr><td colspan="12" class="empty">暂无收费项，点击下方「＋ 添加收费项」手动添加。</td></tr>';
+    tb.innerHTML='<tr><td colspan="13" class="empty">暂无收费项，点击下方「＋ 添加收费项」手动添加。</td></tr>';
     return;
   }
   
@@ -3210,6 +3275,9 @@ function buildQuoteFeeRows(){
     var off = it.inc ? "" : " off";
     
     if(qDocOf(it)===quoteActiveDoc) off += " doc-focus";
+    
+    var ctmCell = '<td class="col-ctm"><input type="checkbox" class="q-fee-ctm" '+(it.ctm?"checked":"")+
+      ' title="勾选后本项不计入成本与利润（报价单/发票仍显示）" onchange="toggleQuoteCTM('+i+',this)"></td>';
     
     var docCell = '<td class="col-doc" data-doc="'+esc(qDocOf(it))+'">'+
       '<select onchange="setQuoteDoc('+i+',this.value)">'+
@@ -3229,8 +3297,8 @@ function buildQuoteFeeRows(){
       return '<tr class="q-fee-through'+off+'" data-id="'+it._id+'">'+
         '<td class="col-drag"><span class="q-drag" title="按住拖动调整顺序">⠿</span></td>'+
         '<td class="col-chk"><input type="checkbox" class="q-fee-chk" '+(it.inc?"checked":"")+' onchange="toggleQuoteItem('+i+',this)"></td>'+
-        docCell+
-        '<td class="col-through" colspan="8">'+
+        ctmCell+docCell+
+        '<td class="col-through" colspan="9">'+
           '<textarea rows="1" class="q-fee-ta" placeholder="收费项目" oninput="updQuoteItem('+i+',\'item\',this)">'+esc(it.item==null?"":it.item)+'</textarea>'+
           '<span class="ptxt">'+nl2br(esc(it.item==null?"":it.item))+'</span>'+
         '</td>'+
@@ -3238,10 +3306,10 @@ function buildQuoteFeeRows(){
           '<button type="button" class="q-fee-del" onclick="delQuoteItem('+i+')">✕</button></td>'+
       '</tr>';
     }
-    return '<tr class="'+off+'" data-id="'+it._id+'">'+
+    return '<tr class="'+off+(it.ctm?' ctm-row':'')+'" data-id="'+it._id+'">'+
       '<td class="col-drag"><span class="q-drag" title="按住拖动调整顺序">⠿</span></td>'+
       '<td class="col-chk"><input type="checkbox" class="q-fee-chk" '+(it.inc?"checked":"")+' onchange="toggleQuoteItem('+i+',this)"></td>'+
-      docCell+
+      ctmCell+docCell+
       '<td class="num col-no">'+esc(feeNos[i])+'</td>'+
       cell("col-item", it.item, "item", "收费项目", false, true)+
       cell("col-unit", it.unit, "unit", "计费单位")+
@@ -3339,7 +3407,11 @@ function qReorderQuoteItems(srcId, tgtId, above){
   renderQuoteTotal();
   toast("已调整收费项顺序");
 }
-function setQuoteCurrency(v){ quoteCurrency = (v==="USD")?"USD":"CNY"; buildQuoteFeeRows(); renderQuoteTotal(); }
+function setQuoteCurrency(v){
+  quoteCurrency = (v==="USD")?"USD":"CNY";
+  qDocMeta(quoteActiveDoc).cur = quoteCurrency;   
+  renderQuoteDocBar(); buildQuoteFeeRows(); renderQuoteTotal();
+}
 function updQuoteItem(i,key,el){ if(!quoteItems[i]) return; quoteItems[i][key]=el.value;
   
   var cell=el.parentNode;
@@ -3352,10 +3424,12 @@ function updQuoteItem(i,key,el){ if(!quoteItems[i]) return; quoteItems[i][key]=e
 }
 function toggleQuoteItem(i,el){ if(!quoteItems[i]) return; quoteItems[i].inc=el.checked; var tr=el.closest("tr"); if(tr) tr.classList.toggle("off",!el.checked); renderQuoteTotal(); }
 
-function addQuoteItem(){ quoteItems.push({item:"",unit:"",qty:"1",price:"",cost:"",note:"",inc:true,doc:quoteActiveDoc,sec:false}); buildQuoteFeeRows(); renderQuoteTotal(); }
+function toggleQuoteCTM(i,el){ if(!quoteItems[i]) return; quoteItems[i].ctm=!!el.checked; var tr=el.closest("tr"); if(tr) tr.classList.toggle("ctm-row",!!el.checked); renderQuoteTotal(); }
+
+function addQuoteItem(){ quoteItems.push({item:"",unit:"",qty:"1",price:"",cost:"",note:"",inc:true,ctm:false,doc:quoteActiveDoc,sec:false}); buildQuoteFeeRows(); renderQuoteTotal(); }
 
 function addQuoteSection(){
-  quoteItems.push({item:"",unit:"",qty:"",price:"",cost:"",note:"",inc:true,doc:quoteActiveDoc,sec:true});
+  quoteItems.push({item:"",unit:"",qty:"",price:"",cost:"",note:"",inc:true,ctm:false,doc:quoteActiveDoc,sec:true});
   buildQuoteFeeRows(); renderQuoteTotal();
   
   var tb=document.getElementById("quote-fee-body");
@@ -3401,15 +3475,20 @@ function copyQuoteItem(i){
   quoteItems.splice(i+1, 0, {
     item:src.item||"", unit:src.unit||"", qty:"1",
     price:src.price||"", cost:(src.cost||""), note:src.note||"",
-    inc:(src.inc!==false), doc:(src.doc||quoteActiveDoc),
+    inc:(src.inc!==false), ctm:!!src.ctm, doc:(src.doc||quoteActiveDoc),
     
     sec:false
   });
   buildQuoteFeeRows(); renderQuoteTotal();
   toast("已复制「" + ((src.item||"未命名")) + "」");
 }
-function renderQuoteTotal(){
-  var m = quoteMath();
+function renderQuoteTotal(forPrint){
+  
+  var docItems = forPrint
+    ? quoteItems.filter(function(f){ return qDocCur(qDocOf(f))===quoteCurrency; })
+    : qDocItems(quoteActiveDoc);
+  var m = quoteMath(docItems, quoteCurrency);           
+  var mp = quoteMathForProfit(docItems, quoteCurrency); 
   var el=document.getElementById("quote-total");
   
   renderQuoteDocBar();
@@ -3433,10 +3512,10 @@ function renderQuoteTotal(){
   }
   el.innerHTML = '<span>'+txt+'</span>'+fxLine;
   
-  if(m.hasCost){
+  if(mp.hasCost){
     var span = document.createElement("span");
     span.className = "q-total-internal";
-    span.textContent = "\u3000\uFF08成本 "+fmtMoney(m.costSum)+" "+quoteCurrency+"\u3000毛利 "+fmtMoney(m.margin)+" "+quoteCurrency+"\uFF09";
+    span.textContent = "\u3000\uFF08成本 "+fmtMoney(mp.costSum)+" "+quoteCurrency+"\u3000毛利 "+fmtMoney(mp.margin)+" "+quoteCurrency+"\uFF09";
     el.appendChild(span);
   }
 }
@@ -3456,6 +3535,36 @@ function quoteMath(items, currency){
   out.costSum  = round2(out.costSum);
   out.margin   = round2(out.quoteSum - out.costSum);
   out.rate     = out.hasQuote && out.hasCost && out.quoteSum>0 ? (out.margin/out.quoteSum*100) : 0;
+  return out;
+}
+
+function quoteMathForProfit(items, currency){
+  var arr = items || quoteItems;
+  var clean = (arr||[]).filter(function(x){ return x.ctm!==true; });
+  return quoteMath(clean, currency);
+}
+
+function settleDocMath(q){
+  var out={cost:0, quote:0, has:false, missing:false, missingDocs:[]};
+  if(!q || !q.items || !q.items.length) return out;
+  var ids = (q.docs && q.docs.length) ? q.docs.slice() : ["A"];
+  var meta = q.docMeta || {};
+  ids.forEach(function(id){
+    var items=(q.items||[]).filter(function(f){ var d=(f&&f.doc&&ids.indexOf(f.doc)>=0)?f.doc:ids[0]; return d===id; });
+    if(!items.length) return;
+    var dm=meta[id]||{};
+    var cur=(dm.cur==="USD")?"USD":((dm.cur==="CNY")?"CNY":(q.currency||"CNY"));
+    var m=quoteMathForProfit(items, cur);
+    if(!m.hasCost && !m.hasQuote) return;
+    var fx=1;
+    if(cur==="USD"){
+      fx=parseFloat(String((dm.fx!=null?dm.fx:q.fxRate)||"").replace(/[^0-9.]/g,""));
+      if(!(fx>0)){ out.missing=true; out.missingDocs.push(id); return; }
+    }
+    if(m.hasCost){ out.cost+=m.costSum*fx; out.has=true; }
+    if(m.hasQuote){ out.quote+=m.quoteSum*fx; out.has=true; }
+  });
+  out.cost=round2(out.cost); out.quote=round2(out.quote);
   return out;
 }
 function quoteQty(v){
@@ -3479,16 +3588,23 @@ function generateQuote(){
   }
   var qno = quoteNo, dmy = quoteDate;
   var client = localClients.find(function(c){return c.company===s.principal;});
-  if(saved && saved.fxRate!=null) quoteFxRate = saved.fxRate||"";
   
   if(saved && saved.docs && saved.docs.length){ quoteDocIds = saved.docs.slice(); }
   else { quoteDocIds = ["A"]; }
   quoteActiveDoc = quoteDocIds[0];
+  
+  quoteDocMeta = {};
+  var legacyCur = (saved && saved.currency) || "CNY", legacyFx = (saved && saved.fxRate) || "";
+  quoteDocIds.forEach(function(id){
+    var dm = (saved && saved.docMeta && saved.docMeta[id]) || null;
+    quoteDocMeta[id] = {cur:(dm && dm.cur==="USD")?"USD":((dm && dm.cur==="CNY")?"CNY":legacyCur),
+                        fx: dm ? (dm.fx||"") : legacyFx};
+  });
+  syncDocCurrencyToGlobal();
   if(saved){
-    quoteCurrency = saved.currency || "CNY";
     quoteItems = (saved.items||[]).map(function(f){
       
-      return {item:f.item||"",unit:f.unit||"",qty:quoteQtySaved(f),price:f.price||"",cost:(f.cost||""),note:f.note||"",inc:f.inc!==false,
+      return {item:f.item||"",unit:f.unit||"",qty:quoteQtySaved(f),price:f.price||"",cost:(f.cost||""),note:f.note||"",inc:f.inc!==false,ctm:f.ctm===true,
               
               sec:(f.sec==null ? undefined : f.sec===true),
               doc:(f.doc && quoteDocIds.indexOf(f.doc)>=0 ? f.doc : quoteDocIds[0])};
@@ -3497,8 +3613,10 @@ function generateQuote(){
     var firstCur = (agent && agent.fees && agent.fees.length) ? agent.fees[0].currency : "";
     quoteCurrency = (firstCur==="USD") ? "USD" : "CNY";
     quoteFxRate = "";   
+    quoteDocIds.forEach(function(id){ quoteDocMeta[id]={cur:quoteCurrency, fx:""}; });
+    syncDocCurrencyToGlobal();
     quoteItems = (agent?(agent.fees||[]):[]).map(function(f){
-      return {item:f.item||"",unit:f.unit||"",qty:quoteQtySaved(f),price:f.price||"",cost:(f.cost||""),note:f.note||"",inc:true,doc:quoteDocIds[0]};
+      return {item:f.item||"",unit:f.unit||"",qty:quoteQtySaved(f),price:f.price||"",cost:(f.cost||""),note:f.note||"",inc:true,ctm:false,doc:quoteDocIds[0]};
     });
   }
   var hint = saved
@@ -3537,6 +3655,11 @@ function generateQuote(){
 
 function saveQuote(){
   var s = data.find(function(x){return x.id===currentId;}); if(!s) return;
+  
+  qDocMeta(quoteActiveDoc).cur = quoteCurrency;
+  qDocMeta(quoteActiveDoc).fx = quoteFxRate;
+  var docMetaOut = {};
+  quoteDocIds.forEach(function(id){ var dm=qDocMeta(id); docMetaOut[id]={cur:qDocCur(id), fx:dm.fx||""}; });
   s.quote = {
     no: quoteNo,
     date: quoteDate,
@@ -3544,9 +3667,11 @@ function saveQuote(){
     fxRate: quoteFxRate||"",
     
     docs: quoteDocIds.slice(),
+    
+    docMeta: docMetaOut,
     items: quoteItems.map(function(it){
       
-      return {item:it.item||"",unit:it.unit||"",qty:quoteQtySaved(it),price:it.price||"",cost:(it.cost||""),note:it.note||"",inc:!!it.inc,doc:qDocOf(it),sec:quoteRowIsSection(it)};
+      return {item:it.item||"",unit:it.unit||"",qty:quoteQtySaved(it),price:it.price||"",cost:(it.cost||""),note:it.note||"",inc:!!it.inc,ctm:!!it.ctm,doc:qDocOf(it),sec:quoteRowIsSection(it)};
     }),
     savedAt: new Date().toISOString()
   };
@@ -3645,7 +3770,7 @@ document.addEventListener("click", function(e){
   box.classList.add("hidden");
 }, true);
 
-function updQuoteFx(v){ quoteFxRate = (v||"").trim(); renderQuoteTotal(); }
+function updQuoteFx(v){ quoteFxRate = (v||"").trim(); qDocMeta(quoteActiveDoc).fx = quoteFxRate; renderQuoteTotal(); }
 function addQuoteItemFromPrice(){
   if(!qPickSel.length){ toast("请先勾选要添加的收费项"); return; }
   var added = 0, lastName = "";
@@ -3657,7 +3782,7 @@ function addQuoteItemFromPrice(){
     if(!f) return;
     quoteItems.push({
       item:f.item||"", unit:f.unit||"", qty:"1",
-      price:f.price||"", cost:(f.cost||""), note:f.note||"", inc:true, doc:quoteActiveDoc, sec:false
+      price:f.price||"", cost:(f.cost||""), note:f.note||"", inc:true, ctm:false, doc:quoteActiveDoc, sec:false
     });
     added++; lastName = (f.item||"").trim();
   });
@@ -3753,11 +3878,13 @@ function letterheadContact(){
 var quoteFxRate = "";
 
 
-function invAmountBlock(m, currency){
+function invAmountBlock(m, currency, fxOverride){
   var h = '<div class="q-total q-sum">';
   h += '<span>TOTAL: '+(m.hasQuote ? (esc(currency)+" "+fmtMoney(m.quoteSum)) : "\u2014")+'</span>';
+  
   if(currency!=="USD"){
-    var fx = parseFloat(String(quoteFxRate).replace(/[^0-9.]/g,""));
+    var fxRaw = (fxOverride!=null) ? fxOverride : quoteFxRate;
+    var fx = parseFloat(String(fxRaw==null?"":fxRaw).replace(/[^0-9.]/g,""));
     if(!isNaN(fx) && fx>0 && m.hasQuote){
       h += '<span>CNY/USD Ex. Rate: '+fmtMoney(fx)+'</span>';
       h += '<span>Total Amount in USD: $'+fmtMoney(round2(m.quoteSum/fx))+'</span>';
@@ -3873,9 +4000,10 @@ function buildInvoice(){
   var q = s.quote;
   var items = (q && q.items && q.items.length) ? q.items : quoteItems;
   if(!items || !items.length){ toast("报价单还没有收费项，请先添加并保存报价单"); return false; }
-  var currency = (q && q.currency) || quoteCurrency || "CNY";
   
-  if(q && q.fxRate!=null) quoteFxRate = q.fxRate||"";
+  var docMetaSaved = (q && q.docMeta) || {};
+  var groupCur = function(id){ var dm=docMetaSaved[id]; var c=dm&&dm.cur; return (c==="USD")?"USD":((c==="CNY")?"CNY":((q&&q.currency)||"CNY")); };
+  var groupFx  = function(id){ var dm=docMetaSaved[id]; return dm ? (dm.fx||"") : ((q&&q.fxRate)||""); };
   
   var qno   = (q && q.no)   || quoteNo   || "";
   var qdate = (s.status==="settled" && s.settledAt) ? fmtDateBJ(s.settledAt) : invoicePrintDate();
@@ -3892,7 +4020,10 @@ function buildInvoice(){
       no = /\]$/.test(no) ? no.replace(/\]$/,"-"+g.id+"]") : (no+"-"+g.id);
     }
     
-    return '<div class="inv-page">'+buildInvoiceHtml(s, g.items, currency, no, qdate)+'</div>';
+    var gCur = groupCur(g.id);
+    quoteFxRate = groupFx(g.id);
+    
+    return '<div class="inv-page">'+buildInvoiceHtml(s, g.items, gCur, no, qdate)+'</div>';
   }).join("");
   document.getElementById("invoice-print").innerHTML = html;
   return true;
@@ -4130,6 +4261,52 @@ function sparesFilled(row, fields){
   return fields.some(function(f){ return String(row[f.k]||"").trim()!==""; });
 }
 
+function sparesWeightNum(v){
+  var s = String(v==null ? "" : v).replace(/,/g,"");
+  var m = s.match(/-?\d+(?:\.\d+)?/);
+  return m ? (parseFloat(m[0])||0) : 0;
+}
+function sparesWeightSum(list){
+  var total = 0;
+  (Array.isArray(list)?list:[]).forEach(function(r){ total += sparesWeightNum(r && r.weight); });
+  return Math.round(total*1000)/1000;
+}
+
+function sparesWeightBarHTML(ov, dm){
+  var a = sparesWeightSum(ov), b = sparesWeightSum(dm), all = Math.round((a+b)*1000)/1000;
+  return '<div class="sp-wbar">⚖ 重量合计 Weight：海外 <b data-sw="ov">'+esc(String(a))+'</b>　国内 <b data-sw="dm">'+esc(String(b))+'</b>　总计 <b data-sw="all">'+esc(String(all))+'</b></div>';
+}
+
+function sparesWeightLive(el){
+  var blk = el && el.closest ? el.closest(".sp-block") : null; if(!blk) return;
+  var sums = {ov:0, dm:0};
+  var tables = blk.querySelectorAll("table.sp-edit");
+  
+  for(var t=0;t<tables.length && t<2;t++){
+    var key = (t===0) ? "ov" : "dm";
+    var inputs = tables[t].querySelectorAll('input[data-sp-w="1"]');
+    for(var k=0;k<inputs.length;k++) sums[key] += sparesWeightNum(inputs[k].value);
+    sums[key] = Math.round(sums[key]*1000)/1000;
+    var foot = tables[t].querySelector("tfoot td[data-sw-foot]");
+    if(foot) foot.textContent = String(sums[key]);
+  }
+  var all = Math.round((sums.ov+sums.dm)*1000)/1000;
+  ["ov","dm","all"].forEach(function(kk){
+    var b = blk.querySelector('.sp-wbar b[data-sw="'+kk+'"]');
+    if(b) b.textContent = String(kk==="all" ? all : sums[kk]);
+  });
+}
+
+function sparesWeightFootHTML(list, totalCols, weightIdx){
+  var sum = sparesWeightSum(list);
+  var before = weightIdx - 1;              
+  var after = totalCols - weightIdx;       
+  var h = '<tfoot><tr><td colspan="'+before+'" style="text-align:right;font-weight:600">重量合计 Weight</td>'+
+    '<td data-sw-foot style="font-weight:600;color:#1a56b0">'+esc(String(sum))+'</td>';
+  if(after>0) h += '<td colspan="'+after+'"></td>';
+  return h+'</tr></tfoot>';
+}
+
 function normBirthday(v){
   var s = String(v==null?"":v).trim();
   if(!s) return "";
@@ -4268,35 +4445,83 @@ function delCrewRow(ctx,i,which,j){
   t[cnt]=arr.length;
   rerenderTodos(ctx);
 }
+
+var crewDragFrom = null;   
+function crewDragStart(e, ctx, i, which, j){
+  
+  var tag = e && e.target ? String(e.target.tagName||"").toUpperCase() : "";
+  if(tag==="INPUT" || tag==="SELECT" || tag==="TEXTAREA"){ if(e && e.preventDefault) e.preventDefault(); return; }
+  crewDragFrom = {ctx:ctx, i:i, which:which, j:j};
+  if(e && e.dataTransfer){ e.dataTransfer.effectAllowed="move"; try{ e.dataTransfer.setData("text/plain", String(j)); }catch(err){} }
+  var tr = e && e.currentTarget && e.currentTarget.closest ? e.currentTarget.closest("tr") : null;
+  if(tr) tr.classList.add("crew-drag-src");
+}
+function crewDragOver(e, ctx, i, which, j){
+  if(!crewDragFrom || crewDragFrom.which!==which || crewDragFrom.ctx!==ctx || crewDragFrom.i!==i) return;
+  if(e && e.preventDefault) e.preventDefault();
+  if(e && e.dataTransfer) e.dataTransfer.dropEffect="move";
+  var tr = e && e.currentTarget && e.currentTarget.closest ? e.currentTarget.closest("tr") : null;
+  var rows = document.querySelectorAll ? document.querySelectorAll(".crew-edit tr.crew-drag-over") : [];
+  for(var k=0;k<rows.length;k++) rows[k].classList.remove("crew-drag-over");
+  if(tr && crewDragFrom.j!==j) tr.classList.add("crew-drag-over");
+}
+function crewDrop(e, ctx, i, which, j){
+  if(e && e.preventDefault) e.preventDefault();
+  clearCrewDragMark();
+  var f = crewDragFrom; crewDragFrom = null;
+  if(!f || f.which!==which || f.ctx!==ctx || f.i!==i || f.j===j) return;
+  var a = todoListBy(ctx), t = a && a[i]; if(!t) return;
+  var key = (which==="on") ? "crewOn" : "crewOff";
+  var arr = Array.isArray(t[key]) ? t[key] : [];
+  if(f.j<0 || f.j>=arr.length || j<0 || j>=arr.length) return;
+  var moved = arr.splice(f.j,1)[0];
+  arr.splice(j,0,moved);
+  rerenderTodos(ctx);
+}
+function crewDragEnd(){ crewDragFrom=null; clearCrewDragMark(); }
+function clearCrewDragMark(){
+  var rows = document.querySelectorAll ? document.querySelectorAll(".crew-edit tr.crew-drag-over, .crew-edit tr.crew-drag-src") : [];
+  for(var k=0;k<rows.length;k++) rows[k].classList.remove("crew-drag-over","crew-drag-src");
+}
 function crewRowsHTML(ctx,i,which,list){
-  if(!list || !list.length) return '<div class="crew-empty">暂无船员，先在上方设置人数</div>';
-  return list.map(function(c,j){
-    var cells = CREW_FIELDS.map(function(f){
-      var v = c[f.k]==null ? "" : String(c[f.k]);
-      var handler = "updCrew('"+ctx+"',"+i+",'"+which+"',"+j+",'"+f.k+"',this.value)";
-      var ctrl;
-      if(f.type==="select"){
-        
-        var oopts = (f.opts||[]).map(function(o){
-          return (typeof o === "string") ? {v:o, t:o} : {v:String(o.v), t:String(o.t||o.v)};
-        });
-        ctrl = '<select onchange="'+handler+'"><option value="">请选择</option>'+
-          oopts.map(function(o){
-            return '<option value="'+esc(o.v)+'"'+(v===o.v?' selected':'')+'>'+esc(o.t)+'</option>';
-          }).join('')+
-          '</select>';
-      } else if(f.k==="birthday"){
-        
-        ctrl = '<input type="text" value="'+esc(fmtBirthdayCN(v))+'" placeholder="'+esc(f.ph||"如：19850512")+
-          '" onchange="updBirth(\''+ctx+'\','+i+',\''+which+'\','+j+',this)">';
-      } else {
-        ctrl = '<input type="text" value="'+esc(v)+'" placeholder="'+esc(f.ph||"")+'" onchange="'+handler+'">';
-      }
-      return '<div class="cr-cell"><span class="cr-lab">'+f.l+'</span>'+ctrl+'</div>';
-    }).join('');
-    return '<div class="crew-row"><div class="crew-idx">'+(j+1)+'</div>'+cells+
-      '<div class="crew-del"><button type="button" title="删除本行" onclick="delCrewRow(\''+ctx+'\','+i+',\''+which+'\','+j+')">✕</button></div></div>';
-  }).join('');
+  
+  var h = '<table class="crew-edit"><thead><tr><th>NO.</th>'+
+    CREW_FIELDS.map(function(f){ return '<th>'+esc(f.l)+'</th>'; }).join('')+'<th></th></tr></thead><tbody>';
+  if(!list || !list.length){
+    h += '<tr><td colspan="'+(CREW_FIELDS.length+2)+'" style="text-align:center;color:#999;padding:8px">暂无船员，先在上方设置人数</td></tr>';
+  }else{
+    list.forEach(function(c,j){
+      
+      var dropAttrs = ' ondragover="crewDragOver(event,\''+ctx+'\','+i+',\''+which+'\','+j+')"'+
+        ' ondrop="crewDrop(event,\''+ctx+'\','+i+',\''+which+'\','+j+')"';
+      var gripAttrs = ' draggable="true" title="拖动排序" ondragstart="crewDragStart(event,\''+ctx+'\','+i+',\''+which+'\','+j+')" ondragend="crewDragEnd()"';
+      h += '<tr'+dropAttrs+'><td class="crew-idx"><span class="crew-grip"'+gripAttrs+'>⠿</span>'+(j+1)+'</td>'+
+        CREW_FIELDS.map(function(f){
+          var v = c[f.k]==null ? "" : String(c[f.k]);
+          var handler = "updCrew('"+ctx+"',"+i+",'"+which+"',"+j+",'"+f.k+"',this.value)";
+          var ctrl;
+          if(f.type==="select"){
+            
+            var oopts = (f.opts||[]).map(function(o){
+              return (typeof o === "string") ? {v:o, t:o} : {v:String(o.v), t:String(o.t||o.v)};
+            });
+            ctrl = '<select onchange="'+handler+'"><option value="">请选择</option>'+
+              oopts.map(function(o){
+                return '<option value="'+esc(o.v)+'"'+(v===o.v?' selected':'')+'>'+esc(o.t)+'</option>';
+              }).join('')+
+              '</select>';
+          } else if(f.k==="birthday"){
+            
+            ctrl = '<input type="text" size="'+Math.max(6, Math.min(v.length+2, 14))+'" value="'+esc(fmtBirthdayCN(v))+'" placeholder="'+esc(f.ph||"如：19850512")+
+              '" onchange="updBirth(\''+ctx+'\','+i+',\''+which+'\','+j+',this)">';
+          } else {
+            ctrl = '<input type="text" size="'+Math.max(4, Math.min(v.length+2, 18))+'" value="'+esc(v)+'" placeholder="'+esc(f.ph||"")+'" onchange="'+handler+'">';
+          }
+          return '<td>'+ctrl+'</td>';
+        }).join('')+'<td class="crew-del"><button type="button" title="删除本行" onclick="delCrewRow(\''+ctx+'\','+i+',\''+which+'\','+j+')">✕</button></td></tr>';
+    });
+  }
+  return h+'</tbody></table>';
 }
 function crewManifestHTML(ctx,i,t){
   var on = Array.isArray(t.crewOn) ? t.crewOn : [];
@@ -4342,6 +4567,44 @@ function delSpareRow(ctx,i,which,j){
   t[key]=arr; t[cntKey]=arr.length;
   rerenderTodos(ctx);
 }
+
+var spareDragFrom = null;   
+function sparesDragStart(e, ctx, i, which, j){
+  
+  var tag = e && e.target ? String(e.target.tagName||"").toUpperCase() : "";
+  if(tag==="INPUT" || tag==="SELECT" || tag==="TEXTAREA"){ if(e && e.preventDefault) e.preventDefault(); return; }
+  spareDragFrom = {ctx:ctx, i:i, which:which, j:j};
+  if(e && e.dataTransfer){ e.dataTransfer.effectAllowed="move"; try{ e.dataTransfer.setData("text/plain", String(j)); }catch(err){} }
+  var tr = e && e.currentTarget && e.currentTarget.closest ? e.currentTarget.closest("tr") : null;
+  if(tr) tr.classList.add("sp-drag-src");
+}
+function sparesDragOver(e, ctx, i, which, j){
+  if(!spareDragFrom || spareDragFrom.which!==which || spareDragFrom.ctx!==ctx || spareDragFrom.i!==i) return;
+  if(e && e.preventDefault) e.preventDefault();       
+  if(e && e.dataTransfer) e.dataTransfer.dropEffect="move";
+  var tr = e && e.currentTarget && e.currentTarget.closest ? e.currentTarget.closest("tr") : null;
+  var rows = document.querySelectorAll ? document.querySelectorAll(".sp-edit tr.sp-drag-over") : [];
+  for(var k=0;k<rows.length;k++) rows[k].classList.remove("sp-drag-over");
+  if(tr && spareDragFrom.j!==j) tr.classList.add("sp-drag-over");
+}
+function sparesDrop(e, ctx, i, which, j){
+  if(e && e.preventDefault) e.preventDefault();
+  clearSparesDragMark();
+  var f = spareDragFrom; spareDragFrom = null;
+  if(!f || f.which!==which || f.ctx!==ctx || f.i!==i || f.j===j) return;
+  var a = todoListBy(ctx), t = a && a[i]; if(!t) return;
+  var key = (which==="overseas") ? "overseas" : "domestic";
+  var arr = Array.isArray(t[key]) ? t[key] : [];
+  if(f.j<0 || f.j>=arr.length || j<0 || j>=arr.length) return;
+  var moved = arr.splice(f.j,1)[0];
+  arr.splice(j,0,moved);
+  rerenderTodos(ctx);
+}
+function sparesDragEnd(){ spareDragFrom=null; clearSparesDragMark(); }
+function clearSparesDragMark(){
+  var rows = document.querySelectorAll ? document.querySelectorAll(".sp-edit tr.sp-drag-over, .sp-edit tr.sp-drag-src") : [];
+  for(var k=0;k<rows.length;k++) rows[k].classList.remove("sp-drag-over","sp-drag-src");
+}
 function spareRowsHTML(ctx,i,which,list,fields){
   
   var h = '<table class="sp-edit"><thead><tr><th>NO.</th>'+
@@ -4349,15 +4612,22 @@ function spareRowsHTML(ctx,i,which,list,fields){
   if(!list || !list.length){
     h += '<tr><td colspan="'+(fields.length+2)+'" style="text-align:center;color:#999;padding:8px">暂无条目，先在上方设置行数</td></tr>';
   }else{
+    
     list.forEach(function(row,j){
-      h += '<tr><td class="sp-idx">'+(j+1)+'</td>'+fields.map(function(f){
+      
+      var dropAttrs = ' ondragover="sparesDragOver(event,\''+ctx+'\','+i+',\''+which+'\','+j+')"'+
+        ' ondrop="sparesDrop(event,\''+ctx+'\','+i+',\''+which+'\','+j+')"';
+      var gripAttrs = ' draggable="true" title="拖动排序" ondragstart="sparesDragStart(event,\''+ctx+'\','+i+',\''+which+'\','+j+')" ondragend="sparesDragEnd()"';
+      h += '<tr'+dropAttrs+'><td class="sp-idx"><span class="sp-grip"'+gripAttrs+'>⠿</span>'+(j+1)+'</td>'+fields.map(function(f){
         var v = row[f.k]==null ? "" : String(row[f.k]);
         var handler = "updSpare('"+ctx+"',"+i+",'"+which+"',"+j+",'"+f.k+"',this.value)";
-        return '<td><input type="text" size="'+Math.max(4, Math.min(v.length+2, 18))+'" value="'+esc(v)+'" onchange="'+handler+'"></td>';
+        var extra = (f.k==="weight") ? ' data-sp-w="1" oninput="sparesWeightLive(this)"' : '';
+        return '<td><input type="text" size="'+Math.max(4, Math.min(v.length+2, 18))+'" value="'+esc(v)+'" onchange="'+handler+'"'+extra+'></td>';
       }).join('')+'<td class="sp-del"><button type="button" title="删除本行" onclick="delSpareRow(\''+ctx+'\','+i+',\''+which+'\','+j+')">✕</button></td></tr>';
     });
   }
-  return h+'</tbody></table>';
+  
+  return h+'</tbody>'+sparesWeightFootHTML(list, fields.length+2, 4)+'</table>';
 }
 function sparesEditorHTML(ctx,i,t){
   var ov = Array.isArray(t.overseas) ? t.overseas : [];
@@ -4367,6 +4637,7 @@ function sparesEditorHTML(ctx,i,t){
       '<label>海外 Overseas 行数 <input class="sp-num" type="number" min="0" max="200" value="'+ov.length+'" onchange="setSpareCount(\''+ctx+'\','+i+',\'overseas\',this.value)"></label>'+
       '<label>国内 China domestic 行数 <input class="sp-num" type="number" min="0" max="200" value="'+dm.length+'" onchange="setSpareCount(\''+ctx+'\','+i+',\'domestic\',this.value)"></label>'+
     '</div>'+
+    sparesWeightBarHTML(ov,dm)+
     '<div class="sp-sec"><div class="sp-h">Overseas Shipments（海外备件）</div>'+spareRowsHTML(ctx,i,'overseas',ov,SPARES_OVERSEAS)+'</div>'+
     '<div class="sp-sec"><div class="sp-h">China domestic shipments（国内备件）</div>'+spareRowsHTML(ctx,i,'domestic',dm,SPARES_DOMESTIC)+'</div>'+
   '</div>';
@@ -4484,12 +4755,14 @@ function sparesTableView(title, list, fields){
       return '<td>'+esc(row && row[f.k]!=null ? String(row[f.k]) : '')+'</td>';
     }).join('')+'</tr>';
   });
-  return h+'</tbody></table></div>';
+  
+  return h+'</tbody>'+sparesWeightFootHTML(list, fields.length+1, 4)+'</table></div>';
 }
 function sparesView(t){
   var ov = Array.isArray(t.overseas) ? t.overseas : [];
   var dm = Array.isArray(t.domestic) ? t.domestic : [];
   var h = '<div class="sp-block ro">'+
+    sparesWeightBarHTML(ov,dm)+
     sparesTableView('Overseas Shipments（海外备件）', ov, SPARES_OVERSEAS)+
     sparesTableView('China domestic shipments（国内备件）', dm, SPARES_DOMESTIC);
   if(String(t.detail||"").trim()){
@@ -7174,8 +7447,17 @@ window.addEventListener("beforeprint", function(){
   
   quoteThroughPrintColspan(true);
   
+  var qm = document.getElementById("quote-mask");
+  var quoteVisible = qm && !qm.classList.contains("hidden");
+  var otherPreview = (document.getElementById("invoice-print")||{}).innerHTML ||
+                     (document.getElementById("ctm-print")||{}).innerHTML ||
+                     (document.getElementById("oktb-print")||{}).innerHTML ||
+                     (document.getElementById("voucher-print")||{}).innerHTML;
+  if(quotePrintPending || (quoteVisible && !otherPreview && !printIntent)) renderQuoteTotal(true);
+  
   if(quotePrintPending){
     document.body.classList.remove("inv-print","v-print","oktb-print","ctm-print");
+    renderQuoteTotal(true);   
     return;
   }
   
@@ -7227,6 +7509,7 @@ window.addEventListener("beforeprint", function(){
 });
 window.addEventListener("afterprint", function(){
   quoteThroughPrintColspan(false);
+  renderQuoteTotal(false);   
   printIntent = "";
   document.body.classList.remove("v-print");
   document.body.classList.remove("inv-print");
@@ -7237,7 +7520,11 @@ window.addEventListener("afterprint", function(){
 (function(){
   if(!window.matchMedia) return;
   var mq = window.matchMedia("print");
-  var onchange = function(e){ quoteThroughPrintColspan(!!(e && e.matches)); };
+  var onchange = function(e){
+    quoteThroughPrintColspan(!!(e && e.matches));
+    
+    if(e && e.matches) renderQuoteTotal(true); else renderQuoteTotal(false);
+  };
   if(mq.addEventListener) mq.addEventListener("change", onchange);
   else if(mq.addListener) mq.addListener(onchange);
 })();
