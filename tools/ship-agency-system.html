@@ -2612,28 +2612,32 @@ function renderDetail(){
 
 function profitHTML(s){
   if(editing) return '<div class="profit-empty">编辑中暂不显示，保存后按报价单重新核算。</div>';
-  
   var q = s.quote;
   if(!q || !q.items || !q.items.length)
     return '<div class="profit-empty">当前航次尚未生成并保存报价单，无法核算毛利。请先在报价单中点击「💾 保存」。</div>';
-  var m = quoteMathForProfit(q.items, q.currency);
-  if(!m.hasQuote && !m.hasCost)
+  
+  var m = profitUSD(s);
+  if(!m.has)
     return '<div class="profit-empty">该报价单尚未填写单价与成本，无法核算毛利。</div>';
   function card(k,v,cls){ return '<div class="profit-card'+(cls?" "+cls:"")+'"><div class="pk">'+k+'</div><div class="pv">'+v+'</div></div>'; }
-  var cur = m.currency;
+  var cur = "USD";
+  var margin = round2(m.quote-m.cost), rate = m.quote>0 ? (margin/m.quote*100) : 0;
   var html = '<div class="profit-grid">';
-  html += card("成本合计 Cost", m.hasCost ? (fmtMoney(m.costSum)+" "+cur) : "—");
-  html += card("对外报价合计 Quote", m.hasQuote ? (fmtMoney(m.quoteSum)+" "+cur) : "—");
-  if(m.hasCost && m.hasQuote){
-    html += card("预估毛利 Margin", fmtMoney(m.margin)+" "+cur, m.margin>=0?"pos":"neg");
-    html += card("毛利率 Margin %", m.rate.toFixed(1)+"%", m.margin>=0?"pos":"neg");
+  html += card("成本合计 Cost", (fmtMoney(m.cost)+" "+cur));
+  html += card("对外报价合计 Quote", (fmtMoney(m.quote)+" "+cur));
+  if(!m.missing){
+    html += card("预估毛利 Margin", fmtMoney(margin)+" "+cur, margin>=0?"pos":"neg");
+    html += card("毛利率 Margin %", rate.toFixed(1)+"%", margin>=0?"pos":"neg");
   } else {
     html += card("预估毛利 Margin", "—");
     html += card("毛利率 Margin %", "—");
   }
   html += '</div>';
-  if(!m.hasCost)
+  if(m.missing)
+    html += '<div class="profit-empty" style="padding:10px 0 0;color:#c0392b">单据 '+esc(m.missingDocs.join("、"))+' 为 CNY 但未填汇率，无法折算成 USD，毛利暂不完整。请到报价单为这些单据填写 Ex. Rate。</div>';
+  else if(m.cost===0)
     html += '<div class="profit-empty" style="padding:10px 0 0">提示：报价单中未填写「成本」列，毛利率暂无法计算。成本仅内部可见，打印与 INVOICE 均不输出。</div>';
+  html += '<div class="profit-empty" style="padding:6px 0 0">多单据币种已按各自汇率统一折算为 USD（CNY÷汇率）核算。</div>';
   return html;
 }
 
@@ -2661,27 +2665,18 @@ function reimbByPerson(list){
 }
 
 function reimbCost(s){
-  var q=s.quote;
-  var ids=(q&&q.docs&&q.docs.length)?q.docs.slice():["A"];
-  var dm=(q&&q.docMeta&&q.docMeta[ids[0]])||null;
-  var cur=(dm&&dm.cur==="USD")?"USD":((dm&&dm.cur==="CNY")?"CNY":((q&&q.currency)||"CNY"));
-  if(!q||!q.items||!q.items.length) return {has:false,sum:0,cur:cur};
-  var m=quoteMathForProfit(q.items,cur);
-  return {has:m.hasCost,sum:m.costSum,cur:m.currency};
+  var m=profitUSD(s);
+  return {has:m.has && m.cost>0, sum:m.cost, cur:"USD", missing:m.missing};
 }
 
 function reimbRateInfo(s){
-  var c=reimbCost(s), q=s.quote||{};
-  var ids=(q.docs&&q.docs.length)?q.docs.slice():["A"];
-  var dm=(q.docMeta&&q.docMeta[ids[0]])||null;
-  var fxRaw=(dm && dm.fx!=null) ? dm.fx : q.fxRate;
-  var fx=parseFloat(String(fxRaw==null?"":fxRaw).replace(/[^0-9.]/g,""));
-  var ok=fx>0;
-  return {cur:c.cur, fx:(ok?fx:0), usd:(c.cur==="USD"), missing:(c.cur==="USD" && !ok)};
+  var p=profitUSD(s);
+  var fx=p.fx>0 ? p.fx : 0;
+  return {cur:"USD", fx:fx, usd:true, missing:(!fx || p.missing)};
 }
 
 function reimbToCost(total, ri){
-  return (ri.usd && ri.fx>0) ? round2(total/ri.fx) : total;
+  return (ri.fx>0) ? round2(total/ri.fx) : total;
 }
 
 function reimbParts(s,list){
@@ -2692,7 +2687,7 @@ function reimbParts(s,list){
 function reimbFoldSumHTML(s,list){
   var p=reimbParts(s,list);
   var t=list.length+' 条 · '+p.by.length+' 位报销人 · 合计 <b>'+fmtMoney(p.total)+' RMB</b>';
-  if(p.ri.usd && p.ri.fx>0) t+='（折 '+fmtMoney(p.cmp)+' '+esc(p.ri.cur)+'）';
+  if(p.ri.fx>0) t+='（折 '+fmtMoney(p.cmp)+' USD）';
   return t;
 }
 
@@ -2724,14 +2719,10 @@ function renderReimb(s){
   var locked=(s.status==="settled");
   var canEdit=editReimbOn && !locked;
   var list=reimbWork(s), ri=reimbRateInfo(s);
-  var h='<div class="reimb-hint">金额 = 数量 × 单价（数量留空按 1 计），<b>报销按 RMB 录入</b>；相同报销人自动汇总。';
-  if(ri.usd){
-    h+='账单为 <b>USD</b>，按报价单汇率 '+(ri.fx>0?'<b>'+fmtMoney(ri.fx)+'</b>':'（未填）')+
-       ' 自动折成 USD 与成本比对；<b>按报销人显示的金额仍为 RMB</b>。';
-    if(ri.missing) h+=' <b style="color:#c0392b">请先在报价单填写 Ex. Rate，否则无法折算比对。</b>';
-  }else{
-    h+='账单为 <b>'+esc(ri.cur)+'</b>，与成本同币种直接比对。';
-  }
+  var h='<div class="reimb-hint">金额 = 数量 × 单价（数量留空按 1 计），<b>报销按 RMB 录入</b>；相同报销人自动汇总。'+
+    '成本与报销统一折算成 <b>USD</b> 比对：CNY 单据按各自汇率折、报销按综合汇率 '+
+    (ri.fx>0?'<b>'+fmtMoney(ri.fx)+'</b>':'（未算出）')+' 折；<b>按报销人显示的金额仍为 RMB</b>。';
+  if(ri.missing) h+=' <b style="color:#c0392b">CNY 单据未填汇率 Ex. Rate，无法折算比对。</b>';
   h+=' '+(locked?'该航次已离港结算，仅可查看。'
         :(canEdit?'正在编辑：改动需点页面底部「保存」生效，点「取消」放弃本次修改。'
                  :'点击页面右上角「编辑」后可录入、修改垫付报销。'))+'</div>';
@@ -2789,28 +2780,28 @@ function renderReimbSummary(){
   
   h+='<div class="reimb-card"><div class="pk">总垫付金额 Total Advanced（RMB）</div>'+
       '<div class="pv">'+fmtMoney(total)+' RMB</div>';
-  if(ri.usd && ri.fx>0){
-    h+='<div class="reimb-sub">按汇率 '+fmtMoney(ri.fx)+' 折合 <b>'+fmtMoney(cmp)+' '+esc(ri.cur)+'</b> 用于比对</div>';
+  if(ri.fx>0){
+    h+='<div class="reimb-sub">按综合汇率 '+fmtMoney(ri.fx)+' 折合 <b>'+fmtMoney(cmp)+' USD</b> 用于比对</div>';
   }else if(ri.missing){
-    h+='<div class="reimb-sub" style="color:#c0392b">报价单未填汇率，无法折算</div>';
+    h+='<div class="reimb-sub" style="color:#c0392b">CNY 单据缺汇率，无法折算 USD</div>';
   }
   h+='</div>';
   
-  h+='<div class="reimb-card"><div class="pk">成本合计 Cost（报价单）</div><div class="pv">'+
-      (cost.has?fmtMoney(cost.sum)+' '+esc(cost.cur):'—')+'</div>'+
+  h+='<div class="reimb-card"><div class="pk">成本合计 Cost（统一 USD）</div><div class="pv">'+
+      (cost.has?fmtMoney(cost.sum)+' USD':'—')+'</div>'+
       (cost.has?'':'<div class="reimb-sub">报价单未填成本，暂无法核对</div>')+'</div>';
   
   if(cost.has && !ri.missing){
     var diff=round2(cost.sum-cmp), zero=Math.abs(diff)<0.005;
-    h+='<div class="reimb-card"><div class="pk">差值 Cost − 垫付（'+esc(cost.cur)+'）</div>'+
-      '<div class="pv '+(zero?'ok':'bad')+'">'+(zero?'0':fmtMoney(diff))+' '+esc(cost.cur)+'</div>'+
+    h+='<div class="reimb-card"><div class="pk">差值 Cost − 垫付（USD）</div>'+
+      '<div class="pv '+(zero?'ok':'bad')+'">'+(zero?'0':fmtMoney(diff))+' USD</div>'+
       '<div class="reimb-flag '+(zero?'ok':'bad')+'">'+
-        (zero?'✓ 无差 · 报销与成本匹配':(diff>0?'尚差 '+fmtMoney(diff)+' '+esc(cost.cur)+' 未录入':'垫付超出成本 '+fmtMoney(-diff)+' '+esc(cost.cur)))+'</div>'+
-      (ri.usd?'<div class="reimb-sub">已按汇率 '+fmtMoney(ri.fx)+' 将 '+fmtMoney(total)+' RMB 折为 '+fmtMoney(cmp)+' USD 后比对</div>':'')+
+        (zero?'✓ 无差 · 报销与成本匹配':(diff>0?'尚差 '+fmtMoney(diff)+' USD 未录入':'垫付超出成本 '+fmtMoney(-diff)+' USD'))+'</div>'+
+      '<div class="reimb-sub">已按综合汇率 '+fmtMoney(ri.fx)+' 将 '+fmtMoney(total)+' RMB 折为 '+fmtMoney(cmp)+' USD 后比对</div>'+
       '</div>';
   } else {
     h+='<div class="reimb-card"><div class="pk">差值 Difference</div><div class="pv">—</div>'+
-      '<div class="reimb-sub">'+(ri.missing?'请先在报价单填写汇率 Ex. Rate（CNY/USD）':'先在报价单填写「成本」列后再核对')+'</div></div>';
+      '<div class="reimb-sub">'+(ri.missing?'CNY 单据未填汇率 Ex. Rate，无法折算 USD 比对':'先在报价单填写「成本」列后再核对')+'</div></div>';
   }
   h+='</div>';
   host.innerHTML=h;
@@ -3544,6 +3535,32 @@ function quoteMathForProfit(items, currency){
   return quoteMath(clean, currency);
 }
 
+function profitUSD(s){
+  var out={cost:0, quote:0, has:false, missing:false, missingDocs:[], fxNum:0, fxDen:0, fx:0};
+  var q=s && s.quote; if(!q || !q.items || !q.items.length) return out;
+  var ids=(q.docs && q.docs.length) ? q.docs.slice() : ["A"];
+  var meta=q.docMeta || {};
+  ids.forEach(function(id){
+    var items=(q.items||[]).filter(function(f){ var d=(f&&f.doc&&ids.indexOf(f.doc)>=0)?f.doc:ids[0]; return d===id; });
+    if(!items.length) return;
+    var dm=meta[id]||{};
+    var cur=(dm.cur==="USD")?"USD":((dm.cur==="CNY")?"CNY":(q.currency||"CNY"));
+    var m=quoteMathForProfit(items, cur);
+    if(!m.hasCost && !m.hasQuote) return;
+    var fx=1;
+    if(cur==="CNY"){
+      fx=parseFloat(String((dm.fx!=null?dm.fx:q.fxRate)||"").replace(/[^0-9.]/g,""));
+      if(!(fx>0)){ out.missing=true; out.missingDocs.push(id); return; }
+    }
+    
+    if(m.hasCost){ var cUSD=round2(m.costSum/fx); out.cost+=cUSD; if(cur==="CNY"){ out.fxNum+=fx*cUSD; out.fxDen+=cUSD; } out.has=true; }
+    if(m.hasQuote){ out.quote+=round2(m.quoteSum/fx); out.has=true; }
+  });
+  out.cost=round2(out.cost); out.quote=round2(out.quote);
+  out.fx = out.fxDen>0 ? round2(out.fxNum/out.fxDen) : 0;   
+  return out;
+}
+
 function settleDocMath(q){
   var out={cost:0, quote:0, has:false, missing:false, missingDocs:[]};
   if(!q || !q.items || !q.items.length) return out;
@@ -3959,7 +3976,8 @@ function buildInvoiceHtml(s, items, currency, qno, qdate){
     '</tr>';
   }).join("");
   if(!rows) rows = '<tr><td colspan="7" class="empty">\u2014</td></tr>';
-  return tpl("invoice", {
+  
+  var html = tpl("invoice", {
     logo: ANSUD_LOGO ? '<img class="q-logo" src="'+ANSUD_LOGO+'" alt="ANSUD">' : "",
     contact: letterheadContact(),
     principal: esc(s.principal||"\u2014"),
@@ -3972,6 +3990,7 @@ function buildInvoiceHtml(s, items, currency, qno, qdate){
     amount: invAmountBlock(m, currency),
     bank: invBankBlock()
   });
+  return html.replace("<h2>INVOICE</h2>", "<h2>FINAL INVOICE</h2>");
 }
 
 
