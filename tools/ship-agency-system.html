@@ -154,7 +154,8 @@
   .invoice .q-fee th{font-size:9.5pt !important}
   
   .invoice .q-fee th.col-no,.invoice .q-fee td.col-no{width:7mm !important}
-  .invoice .q-fee th.col-item,.invoice .q-fee td.col-item{width:auto !important}
+  
+  .invoice .q-fee th.col-item,.invoice .q-fee td.col-item{width:auto !important;white-space:nowrap !important;word-break:normal !important;overflow-wrap:normal !important}
   .invoice .q-fee th.col-unit,.invoice .q-fee td.col-unit,
   .invoice .q-fee th.col-qty,.invoice .q-fee td.col-qty,
   .invoice .q-fee th.col-up,.invoice .q-fee td.col-up,
@@ -290,6 +291,12 @@
   .block-h .en{font-weight:400;font-size:12px;color:var(--muted)}
   .block-h .count{margin-left:auto;font-size:12px;font-weight:600;color:var(--brand)}
   
+  
+  .block.basic-editing{border-color:var(--brand);box-shadow:0 0 0 2px rgba(11,94,156,.12)}
+  
+  .paid-yes{color:var(--accent);font-weight:600}
+  .paid-no{color:var(--muted)}
+  .paid-date{display:block;font-size:11px;color:var(--muted);line-height:1.3}
   .block-h .blk-acts{margin-left:auto;display:inline-flex;align-items:center;gap:6px}
   .block-h .count + .blk-acts{margin-left:0}
   
@@ -435,6 +442,10 @@
   .reimb-person{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:4px 0;border-bottom:1px dashed var(--line)}
   .reimb-person:last-child{border-bottom:none}
   .reimb-person b{font-variant-numeric:tabular-nums;white-space:nowrap}
+  
+  .rb-paid-btn{margin-left:8px;padding:1px 7px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--muted);font-size:11px;font-weight:600;cursor:pointer;line-height:1.5}
+  .rb-paid-btn:hover{border-color:var(--accent);color:var(--accent)}
+  .rb-paid-btn.done{background:var(--accent);border-color:var(--accent);color:#fff}
   .reimb-none{font-size:13px;color:var(--muted)}
   .reimb-sub{font-size:11px;color:var(--muted);margin-top:6px;line-height:1.5}
   .reimb-flag{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600;margin-top:8px}
@@ -522,6 +533,14 @@
   .quote .q-fee select:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px rgba(11,94,156,.12)}
   .quote .q-fee td.num input{text-align:right}
   
+  
+  #quote-mask.q-ro .q-fee-addbar,#quote-mask.q-ro .q-pickbar,#quote-mask.q-ro .q-doc-add,
+  #quote-mask.q-ro .q-docchip .x,#quote-mask.q-ro .q-fee .col-drag,#quote-mask.q-ro .q-fee .col-del{display:none !important}
+  #quote-mask.q-ro .quote .q-hint{color:var(--muted)}
+  #quote-mask.q-ro .q-docchip{cursor:default}
+  
+  #quote-mask.q-ro .q-fee .ptxt{display:block !important}
+  #quote-mask.q-ro .q-fee .col-through .ptxt{display:inline !important}
   .quote .q-fee{table-layout:auto;width:100%}
   
   .quote .q-fee th.col-item,.quote .q-fee td.col-item{width:auto}
@@ -1200,7 +1219,13 @@
         </div>
 
         <div class="block">
-          <div class="block-h">🚢 船舶基本信息 <span class="en">Basic Information</span></div>
+          <div class="block-h">🚢 船舶基本信息 <span class="en">Basic Information</span>
+            <span class="blk-acts">
+              <button class="btn sm ghost" id="basic-edit-btn" onclick="startBasicEdit()">编辑</button>
+              <button class="btn sm sv hidden" id="basic-save-btn" onclick="saveBasic()">保存</button>
+              <button class="btn sm ghost hidden" id="basic-cancel-btn" onclick="cancelBasic()">取消</button>
+            </span>
+          </div>
           <div class="block-b fields-grid" id="blk-basic"></div>
         </div>
 
@@ -1265,6 +1290,7 @@
               <label>起始<input type="date" id="settle-from" onchange="renderSettle()"></label>
               <label>结束<input type="date" id="settle-to" onchange="renderSettle()"></label>
               <button type="button" class="btn sm ghost" onclick="settleResetFilter()">重置</button>
+              <button type="button" class="btn sm" onclick="exportSettleExcel()">⬇ 导出 Excel</button>
             </div>
             <div id="blk-settle"></div>
           </div>
@@ -1534,7 +1560,7 @@
   <div class="modal" style="width:1180px;max-width:100%">
     <div class="mh">Quotation <span class="en">船舶代理报价单</span>
       <span style="float:right;margin-top:-2px">
-        <button class="btn ghost sm" onclick="saveQuote()">💾 保存</button>
+        <button class="btn ghost sm" id="quote-save-btn" onclick="saveQuote()">💾 保存</button>
         <button class="btn ghost sm" onclick="printQuote()">🖨 打印 QUOTATION</button>
         <button class="btn ghost sm" onclick="printInvoice()">🧾 打印 INVOICE</button>
       </span>
@@ -1561,7 +1587,7 @@
 <script src="config.js"></script>
 <script>
 
-var APP_VERSION = "v1.20.71";
+var APP_VERSION = "v1.20.79";
 (function(){ var el=document.getElementById("appVer"); if(el) el.textContent=APP_VERSION; })();
 
 
@@ -1786,6 +1812,21 @@ function clientGroupByKey(k){
   return null;
 }
 
+
+function principalContactOpts(company){
+  var seen={}, o=[];
+  var c=String(company||"").trim();
+  if(c){
+    localClients.forEach(function(x){
+      if(String(x.company||"").trim()!==c) return;
+      var n=String(x.name||"").trim(); if(!n || seen[n]) return;
+      seen[n]=1; o.push({v:n, t:n+(x.title?(" · "+x.title):"")});
+    });
+  }
+  o.sort(function(a,b){ return a.t.localeCompare(b.t,"zh-Hans-CN"); });
+  o.unshift({v:"", t:c ? "— 请选择对接人 —" : "— 请先选择委托方 —"});
+  return o;
+}
 function principalTypeOf(name){
   var n = String(name||"").trim().toLowerCase(); if(!n) return "";
   var list = clientCompanies();
@@ -1871,7 +1912,8 @@ var basicFields = [
   {key:"flag", label:"国籍", en:"Flag State", type:"select", opts:flagOpts, def:"新加坡 SINGAPORE"},
   {key:"type", label:"船舶类型", en:"Vessel Type", type:"select", opts:[
     {v:"散货", t:"散货"}, {v:"油轮", t:"油轮"}, {v:"集装箱", t:"集装箱"},
-    {v:"滚装船", t:"滚装船"}, {v:"化学品", t:"化学品"}, {v:"其它", t:"其它"}
+    {v:"滚装船", t:"滚装船"}, {v:"化学品", t:"化学品"},
+    {v:"LNG", t:"LNG"}, {v:"LPG", t:"LPG"}, {v:"其它", t:"其它"}
   ]},
   {key:"loa",  label:"船长(m)", en:"Length Overall", type:"text", ph:"如：366"},
   {key:"beam", label:"船宽(m)", en:"Beam", type:"text", ph:"如：51"},
@@ -1885,6 +1927,7 @@ var principalTypeOpts = [
 ];
 var voyageFields = [
   {key:"principal",     label:"委托方", en:"Principal", type:"select", opts:clientOpts},
+  {key:"principalContact", label:"委托方对接人", en:"Contact Person", type:"select", opts:function(){ return principalContactOpts(currentPrincipalValue()); }},
   {key:"principalType", label:"委托方类别", en:"Client Type", type:"select", opts:principalTypeOpts},
   {key:"localAgent",    label:"本港代理", en:"Local Agent", type:"select", opts:localAgentOpts},
   {key:"providers",     label:"本港服务商", en:"Service Providers", type:"multiselect", opts:providerOpts},
@@ -2054,7 +2097,7 @@ var SORT_CFG = {
   vessel: {cn:"cn", en:"en", imo:"imo", mmsi:"mmsi", flag:"flag", type:"type", loa:"loa", beam:"beam", nt:"nt"},
   agent:  {company:"company", kind:"__kind", contact:"contact", phone:"phone", email:"email", address:"address", fees:"__fees", remark:"remark"},
   client: {company:"company", ptype:"ptype", address:"address", contacts:"__contacts", vip:"__vip"},
-  settle: {cn:"cn", principal:"principal", port:"port", etd:"etd", cost:"__cost", quote:"__quote", profit:"__profit", settledAt:"settledAt"}
+  settle: {cn:"cn", principal:"principal", principalContact:"principalContact", port:"port", etd:"etd", cost:"__cost", quote:"__quote", profit:"__profit", settledAt:"settledAt", paidAt:"paidAt"}
 };
 
 var COLS = {
@@ -2062,7 +2105,7 @@ var COLS = {
   vessel: [{t:"#",w:"44px"},{k:"cn",t:"中文船名"},{k:"en",t:"英文船名"},{k:"imo",t:"IMO"},{k:"mmsi",t:"MMSI"},{k:"flag",t:"国籍"},{k:"type",t:"类型"},{k:"loa",t:"船长(m)"},{k:"beam",t:"船宽(m)"},{k:"nt",t:"净吨"},{t:"操作"}],
   agent:  [{t:"#",w:"44px"},{k:"company",t:"公司名"},{k:"kind",t:"类型"},{k:"contact",t:"联系人"},{k:"phone",t:"电话"},{k:"email",t:"邮箱"},{k:"address",t:"地址 / 邮编"},{k:"fees",t:"收费项目数"},{t:"操作"}],
   client: [{t:"#",w:"44px"},{k:"company",t:"公司名称 Company"},{k:"ptype",t:"委托方类别",w:"110px"},{k:"address",t:"地址 Address"},{k:"contacts",t:"联系人",w:"90px"},{k:"vip",t:"VIP",w:"70px"},{t:"操作",w:"212px"}],
-  settle: [{k:"cn",t:"船名"},{k:"principal",t:"委托方"},{k:"port",t:"港口"},{k:"etd",t:"离泊时间"},{k:"cost",t:"成本合计",r:true},{k:"quote",t:"报价合计",r:true},{k:"profit",t:"利润（利润率）",r:true},{k:"settledAt",t:"结算时间"},{t:""}]
+  settle: [{k:"cn",t:"船名"},{k:"principal",t:"委托方"},{k:"principalContact",t:"对接人",w:"100px"},{k:"port",t:"港口"},{k:"etd",t:"离泊时间"},{k:"cost",t:"成本合计",r:true},{k:"quote",t:"报价合计",r:true},{k:"profit",t:"利润（利润率）",r:true},{k:"settledAt",t:"结算时间"},{k:"paidAt",t:"到账状态",w:"96px"},{t:"操作"}]
 };
 function sortVal(key, colKey, item){
   var field = SORT_CFG[key][colKey];
@@ -2277,10 +2320,10 @@ function renderDashboard(){
 
 
 var currentId=null, editing=false, editTodos=[];
-var editVoyageOn=false, editTodoOn=false, editReimbOn=false;
-function syncEditFlag(){ editing = !!(editVoyageOn || editTodoOn || editReimbOn); }
+var editVoyageOn=false, editTodoOn=false, editReimbOn=false, editBasicOn=false;
+function syncEditFlag(){ editing = !!(editBasicOn || editVoyageOn || editTodoOn || editReimbOn); }
 function openDetail(id){
-  currentId=id; editing=false; editVoyageOn=false; editTodoOn=false; editReimbOn=false;
+  currentId=id; editing=false; editBasicOn=false; editVoyageOn=false; editTodoOn=false; editReimbOn=false;
   editReimb=[]; editTodos=[]; reimbOpen=false;
   showPage("detail");
   renderDetail();
@@ -2376,7 +2419,7 @@ function blockHTML(fields, s, editable, editFlag){
       } else if(f.type==="select"){
         var sopts = (typeof f.opts==="function") ? f.opts() : (f.opts||[]);
         ctrl = buildSelect("d-"+f.key, sopts, v);
-        if(f.key==="principal") ctrl = ctrl.replace("<select ", "<select onchange=\"syncPrincipalType(this.value,'d')\" ");
+        if(f.key==="principal") ctrl = ctrl.replace("<select ", "<select onchange=\"syncPrincipalType(this.value,'d');syncPrincipalContacts(this.value,'d')\" ");
       } else if(f.type==="multiselect"){
         ctrl = multiSelHTML("d-"+f.key, (typeof f.opts==="function")?f.opts():(f.opts||[]), v);
       } else {
@@ -2571,7 +2614,7 @@ function renderDetail(){
   if(!s){ showPage("dashboard"); renderDashboard(); return; }
   
   var locked = (s.status==="settled");
-  if(locked){ editVoyageOn=false; editTodoOn=false; editReimbOn=false; }
+  if(locked){ editBasicOn=false; editVoyageOn=false; editTodoOn=false; editReimbOn=false; }
   syncEditFlag();
   autoGrowAllTA();
   document.getElementById("detail-title").innerHTML = esc(s.cn)+'<span class="en">'+esc(s.en)+'</span>';
@@ -2580,13 +2623,36 @@ function renderDetail(){
   var sBasic = Object.assign({}, s);
   var vlink = (s.vesselId!=null) ? vessels.find(function(x){return String(x.id)===String(s.vesselId);}) : null;
   if(vlink) basicFields.forEach(function(f){ if(!sBasic[f.key] && vlink[f.key]) sBasic[f.key]=vlink[f.key]; });
-  document.getElementById("blk-basic").innerHTML = blockHTML(basicFields, sBasic, false);
+  
+  var basicHTML = "";
+  if(editBasicOn && !locked){
+    var curVid = s.vesselId==null ? "" : String(s.vesselId);
+    basicHTML += '<div class="field" style="grid-column:1/-1"><div class="flbl">选择船舶<span class="en">Select Vessel（从船舶库带出基本信息）</span></div><div class="fval">'+
+      '<select id="d-vessel-select" onchange="prefillBasicFromVessel()">'+
+        '<option value="">— 请选择船舶 —</option>'+
+        vessels.map(function(v){ return '<option value="'+esc(String(v.id))+'"'+(String(v.id)===curVid?' selected':'')+'>'+esc(v.cn)+' / '+esc(v.en)+'</option>'; }).join('')+
+      '</select></div></div>';
+  }
+  basicHTML += blockHTML(basicFields, sBasic, true, editBasicOn);
+  var blkBasic = document.getElementById("blk-basic");
+  blkBasic.innerHTML = basicHTML;
+  
+  if(blkBasic.closest){
+    var basicBlock = blkBasic.closest(".block");
+    if(basicBlock) basicBlock.classList.toggle("basic-editing", editBasicOn && !locked);
+  }
   
   document.getElementById("blk-voyage").innerHTML = blockHTML(voyageFields, s, true, editVoyageOn);
   document.getElementById("blk-profit").innerHTML = profitHTML(s);
   renderTodoBlock();
   renderReimb(s);
 
+  
+  if(editVoyageOn && !locked){
+    var dp=document.getElementById("d-principal");
+    if(dp && dp.value) syncPrincipalContacts(dp.value, "d");
+  }
+  setBlockBtns("basic-edit-btn","basic-save-btn","basic-cancel-btn", editBasicOn, locked);
   setBlockBtns("voy-edit-btn","voy-save-btn","voy-cancel-btn", editVoyageOn, locked);
   setBlockBtns("todo-edit-btn","todo-save-btn","todo-cancel-btn", editTodoOn, locked);
   setBlockBtns("reimb-edit-btn","reimb-save-btn","reimb-cancel-btn", editReimbOn, locked);
@@ -2598,12 +2664,12 @@ function renderDetail(){
   if(locked){
     
     if(db) db.classList.add("hidden");
-    if(qb) qb.disabled=true;
+    if(qb){ qb.disabled=false; qb.title="查看报价单/账单（已结算，只读）"; }
     if(vb) vb.disabled=true;
-    if(lk){ lk.classList.remove("hidden"); lk.innerHTML='🔒 该航次已「离港结算」，所有代理信息已锁定，仅可查看，无法修改。'+(s.settledAt?('<span class="ln-sub">结算时间：'+esc(fmtBJ(s.settledAt))+'</span>'):''); }
+    if(lk){ lk.classList.remove("hidden"); lk.innerHTML='🔒 该航次已「离港结算」，所有代理信息已锁定，仅可查看，无法修改。报价单/账单可查看但不可修改。'+(s.settledAt?('<span class="ln-sub">结算时间：'+esc(fmtBJ(s.settledAt))+'</span>'):''); }
   } else {
     if(lk) lk.classList.add("hidden");
-    if(qb) qb.disabled=false;
+    if(qb){ qb.disabled=false; qb.title=""; }
     if(vb) vb.disabled=false;
     
     if(db) db.classList.toggle("hidden", !!editing);
@@ -2672,6 +2738,17 @@ function reimbCost(s){
 function reimbRateInfo(s){
   var p=profitUSD(s);
   var fx=p.fx>0 ? p.fx : 0;
+  if(!fx){
+    var q=(s && s.quote)||{};
+    if(q.fxRate!=null) fx=parseFloat(String(q.fxRate).replace(/[^0-9.]/g,""));
+    if(!(fx>0) && q.docMeta){
+      for(var id in q.docMeta){
+        var v=parseFloat(String((q.docMeta[id]||{}).fx||"").replace(/[^0-9.]/g,""));
+        if(v>0){ fx=v; break; }
+      }
+    }
+  }
+  if(!(fx>0)) fx=0;
   return {cur:"USD", fx:fx, usd:true, missing:(!fx || p.missing)};
 }
 
@@ -2774,7 +2851,13 @@ function renderReimbSummary(){
   h+='<div class="reimb-card"><div class="pk">按报销人 By Claimant（RMB）</div>';
   if(!by.length) h+='<div class="reimb-none">暂无记录</div>';
   else h+=by.map(function(g){
-    return '<div class="reimb-person"><span>'+esc(g.person)+'</span><b>'+fmtMoney(g.amt)+'</b></div>';
+    
+    var paid = !!s.paidAt;
+    var done = paid && s.reimbursedBy && s.reimbursedBy[g.person];
+    var btn = paid
+      ? '<button type="button" class="rb-paid-btn '+(done?'done':'')+'" title="'+(done?'取消已报销':'标记已报销')+'" onclick="toggleReimbursed('+qid(g.person)+')">'+(done?'✓ 已报销':'标记报销')+'</button>'
+      : '';
+    return '<div class="reimb-person"><span>'+esc(g.person)+btn+'</span><b>'+fmtMoney(g.amt)+'</b></div>';
   }).join("");
   h+='</div>';
   
@@ -2808,6 +2891,16 @@ function renderReimbSummary(){
   
   var fold=document.getElementById("reimb-fold-sum");
   if(fold) fold.innerHTML=reimbFoldSumHTML(s,reimbWork(s));
+}
+
+function toggleReimbursed(person){
+  var s=data.find(function(x){return x.id===currentId;}); if(!s) return;
+  if(!s.paidAt){ toast("航次未到账，无法标记报销"); return; }
+  var p=String(person||"").trim() || "未填报销人";
+  if(!s.reimbursedBy || typeof s.reimbursedBy!=="object") s.reimbursedBy={};
+  if(s.reimbursedBy[p]) delete s.reimbursedBy[p];
+  else s.reimbursedBy[p]=new Date().toISOString();
+  save(data); renderReimbSummary(); toast(s.reimbursedBy[p]?("已标记「"+p+"」报销"):("已取消「"+p+"」的报销标记"));
 }
 
 function reimbWritable(){
@@ -2855,7 +2948,41 @@ function editBlockGuard(){
   return s;
 }
 
-function startVoyageEdit(){ if(!editBlockGuard()) return; editVoyageOn=true; syncEditFlag(); renderDetail(); }
+function beginBlockEdit(which){
+  editBasicOn=(which==="basic");
+  editVoyageOn=(which==="voyage");
+  editTodoOn=(which==="todo");
+  editReimbOn=(which==="reimb");
+  syncEditFlag();
+}
+
+function startBasicEdit(){
+  if(!editBlockGuard()) return;
+  beginBlockEdit("basic"); renderDetail();
+  toast("已进入船舶基本信息编辑状态，可从下拉选择船舶");
+}
+function cancelBasic(){ editBasicOn=false; syncEditFlag(); renderDetail(); }
+
+function prefillBasicFromVessel(){
+  var sel=document.getElementById("d-vessel-select"); if(!sel || !sel.value) return;
+  var v=vessels.find(function(x){return String(x.id)===String(sel.value);}); if(!v) return;
+  basicFields.forEach(function(f){
+    var el=document.getElementById("d-"+f.key);
+    if(el) el.value = v[f.key]||"";
+  });
+}
+function saveBasic(){
+  var s=editBlockGuard(); if(!s) return;
+  var sel=document.getElementById("d-vessel-select");
+  if(sel && sel.value) s.vesselId=sel.value;   
+  basicFields.forEach(function(f){
+    var el=document.getElementById("d-"+f.key);
+    if(el) s[f.key]=el.value.trim();
+  });
+  save(data); editBasicOn=false; syncEditFlag(); renderDetail(); refresh(); toast("船舶基本信息已保存");
+}
+
+function startVoyageEdit(){ if(!editBlockGuard()) return; beginBlockEdit("voyage"); renderDetail(); }
 function cancelVoyage(){ editVoyageOn=false; syncEditFlag(); renderDetail(); }
 function saveVoyage(){
   var s=editBlockGuard(); if(!s) return;
@@ -2872,7 +2999,7 @@ function saveVoyage(){
   save(data); editVoyageOn=false; syncEditFlag(); renderDetail(); refresh(); toast("已保存");
 }
 
-function startTodoEdit(){ var s=editBlockGuard(); if(!s) return; editTodos=copyTodos(s); editTodoOn=true; syncEditFlag(); renderDetail(); }
+function startTodoEdit(){ var s=editBlockGuard(); if(!s) return; editTodos=copyTodos(s); beginBlockEdit("todo"); renderDetail(); }
 function cancelTodoEdit(){ editTodoOn=false; editTodos=[]; syncEditFlag(); renderDetail(); }
 function saveTodoSection(){
   var s=editBlockGuard(); if(!s) return;
@@ -2882,7 +3009,7 @@ function saveTodoSection(){
 
 function startReimbEdit(){
   var s=editBlockGuard(); if(!s) return;
-  editReimb=reimbList(s).map(reimbClean); reimbOpen=true; editReimbOn=true; syncEditFlag(); renderDetail();
+  editReimb=reimbList(s).map(reimbClean); reimbOpen=true; beginBlockEdit("reimb"); renderDetail();
 }
 function cancelReimbEdit(){ editReimbOn=false; editReimb=[]; reimbOpen=false; syncEditFlag(); renderDetail(); }
 function saveReimbSection(){
@@ -2894,10 +3021,10 @@ function saveReimbSection(){
 function startEdit(){
   var s=editBlockGuard(); if(!s) return;
   editTodos=copyTodos(s); editReimb=reimbList(s).map(reimbClean); reimbOpen=true;
-  editVoyageOn=true; editTodoOn=true; editReimbOn=true; syncEditFlag(); renderDetail();
+  editBasicOn=false; editVoyageOn=true; editTodoOn=true; editReimbOn=true; syncEditFlag(); renderDetail();
 }
 function cancelEdit(){
-  editVoyageOn=false; editTodoOn=false; editReimbOn=false;
+  editBasicOn=false; editVoyageOn=false; editTodoOn=false; editReimbOn=false;
   editTodos=[]; editReimb=[]; reimbOpen=false; syncEditFlag(); renderDetail();
 }
 function saveDetail(){
@@ -3011,19 +3138,61 @@ function renderSettle(){
     return '<tr onclick="previewInvoice('+s.id+')" style="cursor:pointer">'+
       '<td>'+esc(s.cn||"")+(s.en?' <span class="en">'+esc(s.en)+'</span>':'')+'</td>'+
       '<td>'+esc(s.principal||"—")+'</td>'+
+      '<td>'+esc(s.principalContact||"—")+'</td>'+
       '<td>'+esc(s.port||"—")+'</td>'+
       '<td>'+fmt(s.etd)+'</td>'+
       '<td style="text-align:right">'+costTxt+'</td>'+
       '<td style="text-align:right">'+quoteTxt+'</td>'+
       '<td style="text-align:right">'+profitTxt+'</td>'+
       '<td>'+(s.settledAt?fmtBJ(s.settledAt):"—")+'</td>'+
-      '<td style="text-align:right;white-space:nowrap"><button type="button" class="btn sm ghost" onclick="event.stopPropagation();cancelSettle('+s.id+')">取消结算</button></td>'+
+      
+      '<td style="white-space:nowrap">'+(s.paidAt
+        ? '<span class="paid-yes">✓ 已到账</span><span class="paid-date">'+esc(fmtBJ(s.paidAt))+'</span>'
+        : '<span class="paid-no">未到账</span>')+'</td>'+
+      '<td style="text-align:right;white-space:nowrap">'+
+        '<button type="button" class="btn sm '+(s.paidAt?'ghost':'sv')+'" onclick="event.stopPropagation();togglePaid('+s.id+')">'+(s.paidAt?'取消到账':'标记已到账')+'</button> '+
+        '<button type="button" class="btn sm ghost" onclick="event.stopPropagation();cancelSettle('+s.id+')">取消结算</button></td>'+
     '</tr>';
   }).join("");
   var html = '<table><thead id="settle-thead"></thead><tbody id="settle-tbody">'+rows+'</tbody></table>';
   html += settleSummaryHTML(list);
   box.innerHTML = html;
   setHead("settle");   
+}
+
+function exportSettleExcel(){
+  var list=settleFiltered();
+  if(!list.length){ toast("当前筛选无数据可导出"); return; }
+  list.forEach(function(s){
+    var m=settleDocMath(s.quote);
+    s.__cost=m.has?m.cost:null; s.__quote=m.has?m.quote:null;
+    s.__profit=(m.has&&!m.missing)?round2(m.quote-m.cost):null;
+  });
+  list=applySort("settle", list);
+  function cell(v){
+    var s=String(v==null?"":v);
+    
+    return /[",\r\n]/.test(s) ? ('"'+s.replace(/"/g,'""')+'"') : s;
+  }
+  var head=['船名','船名(英)','委托方','对接人','港口','离泊时间','成本合计(RMB)','报价合计(RMB)','利润(RMB)','利润率(%)','结算时间','到账状态','到账时间'];
+  var lines=[head.map(cell).join(",")];
+  list.forEach(function(s){
+    var m=settleDocMath(s.quote);
+    var profit=(m.has&&!m.missing)?round2(m.quote-m.cost):null;
+    var rate=(m.has&&!m.missing&&m.quote>0)?(profit/m.quote*100):null;
+    lines.push([
+      s.cn||"", s.en||"", s.principal||"", s.principalContact||"", s.port||"", fmt(s.etd),
+      m.has?m.cost:"", m.has?m.quote:"", profit==null?"":profit, rate==null?"":rate.toFixed(1),
+      s.settledAt?fmtBJ(s.settledAt):"", s.paidAt?"已到账":"未到账", s.paidAt?fmtBJ(s.paidAt):""
+    ].map(cell).join(","));
+  });
+  var blob=new Blob(["\ufeff"+lines.join("\r\n")], {type:"text/csv;charset=utf-8"});
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  var d=new Date(), pad=function(n){return (n<10?"0":"")+n;};
+  a.download="航次结算-"+d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+"-"+pad(d.getHours())+pad(d.getMinutes())+".csv";
+  a.click();
+  toast("已导出当前结算页 "+list.length+" 条数据为 Excel（CSV）");
 }
 
 function settleSummaryHTML(list){
@@ -3072,7 +3241,20 @@ function cancelSettle(id){
   if(!confirm("确认取消「"+(s.cn||"")+"」的离港结算？\n取消后状态将变为「已离港未结算」，该航次代理信息可重新编辑。")) return;
   s.status="out";
   s.settledAt=null;
+  s.paidAt=null;   
   save(data); renderSettle(); refresh(); toast("已取消结算，状态变为「已离港未结算」");
+}
+
+function togglePaid(id){
+  var s=data.find(function(x){return x.id===id;}); if(!s) return;
+  if(s.status!=="settled"){ toast("仅「离港结算」航次可标记到账"); return; }
+  if(s.paidAt){
+    s.paidAt=null;
+    save(data); renderSettle(); refresh(); toast("已取消到账标记");
+  }else{
+    s.paidAt=new Date().toISOString();
+    save(data); renderSettle(); refresh(); toast("已标记为「已到账」，时间："+fmtBJ(s.paidAt));
+  }
 }
 
 var ANSUD_LOGO = "ansud-logo.jpg";
@@ -3155,6 +3337,7 @@ function renderQuoteDocBar(){
 }
 
 function addQuoteDoc(){
+  if(quoteLocked()) return;
   var id="";
   for(var i=0;i<26;i++){ var c=String.fromCharCode(65+i); if(quoteDocIds.indexOf(c)<0){ id=c; break; } }
   if(!id){ id="D"+(quoteDocIds.length+1); }
@@ -3170,6 +3353,7 @@ function addQuoteDoc(){
 }
 
 function delQuoteDoc(id){
+  if(quoteLocked()) return;
   if(quoteDocIds.length<=1){ toast("至少保留一张单据"); return; }
   var rest=quoteDocIds.filter(function(x){ return x!==id; });
   var fb=rest[0];
@@ -3187,7 +3371,7 @@ function delQuoteDoc(id){
 }
 
 function setQuoteDoc(i,v){
-  if(!quoteItems[i]) return;
+  if(quoteLocked() || !quoteItems[i]) return;
   quoteItems[i].doc=v;
   switchQuoteDoc(v);
   var curSel2=document.getElementById("quote-cur"); if(curSel2) curSel2.value=qDocCur(v);
@@ -3212,6 +3396,14 @@ function focusQuoteDoc(id){
 }
 
 var quoteNo = "", quoteDate = "";
+
+var quoteReadOnly = false;
+function quoteLocked(){ return quoteReadOnly; }
+
+function makeQuoteNo(id, d){
+  var now = d || new Date();
+  return "[ASD"+now.getFullYear()+pad2(now.getMonth()+1)+pad2(now.getDate())+pad2(id||0)+"]";
+}
 
 function quoteRowIsSection(f){
   if(!f) return false;
@@ -3252,7 +3444,7 @@ function buildQuoteFeeRows(){
   var tb=document.getElementById("quote-fee-body"); if(!tb) return;
   ensureFeeHeaderCTM();
   if(!quoteItems.length){
-    tb.innerHTML='<tr><td colspan="13" class="empty">暂无收费项，点击下方「＋ 添加收费项」手动添加。</td></tr>';
+    tb.innerHTML='<tr><td colspan="13" class="empty">'+(quoteReadOnly?'暂无收费项。':'暂无收费项，点击下方「＋ 添加收费项」手动添加。')+'</td></tr>';
     return;
   }
   
@@ -3267,50 +3459,59 @@ function buildQuoteFeeRows(){
     
     if(qDocOf(it)===quoteActiveDoc) off += " doc-focus";
     
-    var ctmCell = '<td class="col-ctm"><input type="checkbox" class="q-fee-ctm" '+(it.ctm?"checked":"")+
-      ' title="勾选后本项不计入成本与利润（报价单/发票仍显示）" onchange="toggleQuoteCTM('+i+',this)"></td>';
+    var ctmCell = quoteReadOnly
+      ? '<td class="col-ctm">'+(it.ctm?'CTM':'')+'</td>'
+      : '<td class="col-ctm"><input type="checkbox" class="q-fee-ctm" '+(it.ctm?"checked":"")+
+        ' title="勾选后本项不计入成本与利润（报价单/发票仍显示）" onchange="toggleQuoteCTM('+i+',this)"></td>';
     
-    var docCell = '<td class="col-doc" data-doc="'+esc(qDocOf(it))+'">'+
-      '<select onchange="setQuoteDoc('+i+',this.value)">'+
-        quoteDocIds.map(function(d){ return '<option value="'+esc(d)+'"'+(d===qDocOf(it)?' selected':'')+'>单据 '+esc(d)+'</option>'; }).join("")+
-      '</select></td>';
+    var docCell = quoteReadOnly
+      ? '<td class="col-doc" data-doc="'+esc(qDocOf(it))+'">'+esc(qDocOf(it))+'</td>'
+      : '<td class="col-doc" data-doc="'+esc(qDocOf(it))+'">'+
+        '<select onchange="setQuoteDoc('+i+',this.value)">'+
+          quoteDocIds.map(function(d){ return '<option value="'+esc(d)+'"'+(d===qDocOf(it)?' selected':'')+'>单据 '+esc(d)+'</option>'; }).join("")+
+        '</select></td>';
     function cell(cls, val, key, ph, readonly, ml){
       var edit = ml
         ? '<textarea rows="2" class="q-fee-ta" placeholder="'+ph+'" oninput="updQuoteItem('+i+',\''+key+'\',this)">'+esc(val)+'</textarea>'
         : '<input type="text" value="'+esc(val)+'" placeholder="'+ph+'" oninput="updQuoteItem('+i+',\''+key+'\',this)">';
-      var inp = readonly
+      var inp = (readonly || quoteReadOnly)
         ? '<span class="ptxt">'+nl2br(esc(val))+'</span>'
         : edit+'<span class="ptxt">'+nl2br(esc(val))+'</span>';
       return '<td'+(cls?' class="'+cls+'"':'')+'>'+inp+'</td>';
     }
     
+    var chkCell = quoteReadOnly
+      ? '<td class="col-chk">'+(it.inc===false?'':'✓')+'</td>'
+      : '<td class="col-chk"><input type="checkbox" class="q-fee-chk" '+(it.inc?"checked":"")+' onchange="toggleQuoteItem('+i+',this)"></td>';
+    var dragCell = '<td class="col-drag">'+(quoteReadOnly?'':'<span class="q-drag" title="按住拖动调整顺序">⠿</span>')+'</td>';
     if(feeRowIsThrough(it)){
       return '<tr class="q-fee-through'+off+'" data-id="'+it._id+'">'+
-        '<td class="col-drag"><span class="q-drag" title="按住拖动调整顺序">⠿</span></td>'+
-        '<td class="col-chk"><input type="checkbox" class="q-fee-chk" '+(it.inc?"checked":"")+' onchange="toggleQuoteItem('+i+',this)"></td>'+
-        ctmCell+docCell+
+        dragCell+chkCell+ctmCell+docCell+
         '<td class="col-through" colspan="9">'+
-          '<textarea rows="1" class="q-fee-ta" placeholder="收费项目" oninput="updQuoteItem('+i+',\'item\',this)">'+esc(it.item==null?"":it.item)+'</textarea>'+
+          (quoteReadOnly?'':'<textarea rows="1" class="q-fee-ta" placeholder="收费项目" oninput="updQuoteItem('+i+',\'item\',this)">'+esc(it.item==null?"":it.item)+'</textarea>')+
           '<span class="ptxt">'+nl2br(esc(it.item==null?"":it.item))+'</span>'+
         '</td>'+
-        '<td class="col-del"><button type="button" class="q-fee-sec" onclick="toggleQuoteSection('+i+')" title="转回普通收费项（取消小节标题）">↩</button>'+
-          '<button type="button" class="q-fee-del" onclick="delQuoteItem('+i+')">✕</button></td>'+
+        '<td class="col-del">'+(quoteReadOnly?'':'<button type="button" class="q-fee-sec" onclick="toggleQuoteSection('+i+')" title="转回普通收费项（取消小节标题）">↩</button>'+
+          '<button type="button" class="q-fee-del" onclick="delQuoteItem('+i+')">✕</button>')+'</td>'+
       '</tr>';
     }
+    var costCell = quoteReadOnly
+      ? '<td class="num col-cost"><span class="ptxt">'+esc(it.cost)+'</span></td>'
+      : '<td class="num col-cost"><input type="text" value="'+esc(it.cost)+'" placeholder="成本" oninput="updQuoteItem('+i+',\'cost\',this)"><span class="ptxt">'+esc(it.cost)+'</span></td>';
+    var delCell = quoteReadOnly ? '<td class="col-del"></td>'
+      : '<td class="col-del"><button type="button" class="q-fee-copy" onclick="copyQuoteItem('+i+')" title="在本行下方插入一条相同的收费项">⧉</button>'+
+        '<button type="button" class="q-fee-del" onclick="delQuoteItem('+i+')">✕</button></td>';
     return '<tr class="'+off+(it.ctm?' ctm-row':'')+'" data-id="'+it._id+'">'+
-      '<td class="col-drag"><span class="q-drag" title="按住拖动调整顺序">⠿</span></td>'+
-      '<td class="col-chk"><input type="checkbox" class="q-fee-chk" '+(it.inc?"checked":"")+' onchange="toggleQuoteItem('+i+',this)"></td>'+
-      ctmCell+docCell+
+      dragCell+chkCell+ctmCell+docCell+
       '<td class="num col-no">'+esc(feeNos[i])+'</td>'+
       cell("col-item", it.item, "item", "收费项目", false, true)+
       cell("col-unit", it.unit, "unit", "计费单位")+
       cell("num col-qty", it.qty, "qty", "数量")+
       cell("num col-up", it.price, "price", "单价")+
       '<td class="num col-amt" data-amt="'+i+'"></td>'+
-      '<td class="num col-cost"><input type="text" value="'+esc(it.cost)+'" placeholder="成本" oninput="updQuoteItem('+i+',\'cost\',this)"><span class="ptxt">'+esc(it.cost)+'</span></td>'+
+      costCell+
       cell("col-rem", it.note, "note", "备注", false, true)+
-      '<td class="col-del"><button type="button" class="q-fee-copy" onclick="copyQuoteItem('+i+')" title="在本行下方插入一条相同的收费项">⧉</button>'+
-        '<button type="button" class="q-fee-del" onclick="delQuoteItem('+i+')">✕</button></td>'+
+      delCell+
     '</tr>';
   }).join("");
   qFeeAutoSize();
@@ -3399,11 +3600,12 @@ function qReorderQuoteItems(srcId, tgtId, above){
   toast("已调整收费项顺序");
 }
 function setQuoteCurrency(v){
+  if(quoteLocked()) return;
   quoteCurrency = (v==="USD")?"USD":"CNY";
   qDocMeta(quoteActiveDoc).cur = quoteCurrency;   
   renderQuoteDocBar(); buildQuoteFeeRows(); renderQuoteTotal();
 }
-function updQuoteItem(i,key,el){ if(!quoteItems[i]) return; quoteItems[i][key]=el.value;
+function updQuoteItem(i,key,el){ if(quoteLocked() || !quoteItems[i]) return; quoteItems[i][key]=el.value;
   
   var cell=el.parentNode;
   if(cell){
@@ -3413,13 +3615,14 @@ function updQuoteItem(i,key,el){ if(!quoteItems[i]) return; quoteItems[i][key]=e
   qFeeAutoSizeEl(el);
   if(key==="price"||key==="qty"||key==="cost") renderQuoteTotal();
 }
-function toggleQuoteItem(i,el){ if(!quoteItems[i]) return; quoteItems[i].inc=el.checked; var tr=el.closest("tr"); if(tr) tr.classList.toggle("off",!el.checked); renderQuoteTotal(); }
+function toggleQuoteItem(i,el){ if(quoteLocked() || !quoteItems[i]) return; quoteItems[i].inc=el.checked; var tr=el.closest("tr"); if(tr) tr.classList.toggle("off",!el.checked); renderQuoteTotal(); }
 
-function toggleQuoteCTM(i,el){ if(!quoteItems[i]) return; quoteItems[i].ctm=!!el.checked; var tr=el.closest("tr"); if(tr) tr.classList.toggle("ctm-row",!!el.checked); renderQuoteTotal(); }
+function toggleQuoteCTM(i,el){ if(quoteLocked() || !quoteItems[i]) return; quoteItems[i].ctm=!!el.checked; var tr=el.closest("tr"); if(tr) tr.classList.toggle("ctm-row",!!el.checked); renderQuoteTotal(); }
 
-function addQuoteItem(){ quoteItems.push({item:"",unit:"",qty:"1",price:"",cost:"",note:"",inc:true,ctm:false,doc:quoteActiveDoc,sec:false}); buildQuoteFeeRows(); renderQuoteTotal(); }
+function addQuoteItem(){ if(quoteLocked()) return; quoteItems.push({item:"",unit:"",qty:"1",price:"",cost:"",note:"",inc:true,ctm:false,doc:quoteActiveDoc,sec:false}); buildQuoteFeeRows(); renderQuoteTotal(); }
 
 function addQuoteSection(){
+  if(quoteLocked()) return;
   quoteItems.push({item:"",unit:"",qty:"",price:"",cost:"",note:"",inc:true,ctm:false,doc:quoteActiveDoc,sec:true});
   buildQuoteFeeRows(); renderQuoteTotal();
   
@@ -3432,6 +3635,7 @@ function addQuoteSection(){
 }
 
 function toggleQuoteSection(i){
+  if(quoteLocked()) return;
   var f=quoteItems[i]; if(!f) return;
   if(quoteRowIsSection(f)){
     f.sec=false;
@@ -3459,9 +3663,10 @@ function quoteThroughPrintColspan(on){
     }
   }
 }
-function delQuoteItem(i){ quoteItems.splice(i,1); buildQuoteFeeRows(); renderQuoteTotal(); }
+function delQuoteItem(i){ if(quoteLocked()) return; quoteItems.splice(i,1); buildQuoteFeeRows(); renderQuoteTotal(); }
 
 function copyQuoteItem(i){
+  if(quoteLocked()) return;
   var src = quoteItems[i]; if(!src) return;
   quoteItems.splice(i+1, 0, {
     item:src.item||"", unit:src.unit||"", qty:"1",
@@ -3591,14 +3796,15 @@ function quoteQty(v){
 function round2(n){ return Math.round(n*100)/100; }
 function generateQuote(){
   var s = data.find(function(x){return x.id===currentId;}); if(!s) return;
-  if(s.status==="settled"){ toast("该航次已离港结算，信息已锁定，无法修改报价单"); return; }
+  
+  quoteReadOnly = (s.status==="settled");
   var agent = localAgents.find(function(a){return a.company===s.localAgent;});
   var now = new Date();
   var ymd = now.getFullYear()+"-"+pad2(now.getMonth()+1)+"-"+pad2(now.getDate());
   
   var saved = s.quote;
   if(saved && saved.no){ quoteNo = saved.no; } else {
-    quoteNo = "[ASD"+now.getFullYear()+pad2(now.getMonth()+1)+pad2(now.getDate())+pad2(s.id||0)+"]";
+    quoteNo = makeQuoteNo(s.id, now);   
   }
   if(saved && saved.date){ quoteDate = saved.date; } else {
     quoteDate = "["+pad2(now.getDate())+" / "+pad2(now.getMonth()+1)+" / "+now.getFullYear()+"]";
@@ -3636,21 +3842,26 @@ function generateQuote(){
       return {item:f.item||"",unit:f.unit||"",qty:quoteQtySaved(f),price:f.price||"",cost:(f.cost||""),note:f.note||"",inc:true,ctm:false,doc:quoteDocIds[0]};
     });
   }
-  var hint = saved
-    ? "已载入保存过的报价单（编号 " + esc(saved.no||"") + "）；修改后点上方「💾 保存」更新，随航次存库。"
-    : (agent
-      ? "已按该本港代理维护的「对外报价」载入收费项；勾选需计入的项（取消勾选即排除），可填写数量（留空按 1 计）、单价、内部成本，修改后点上方「💾 保存」，详情页毛利按此核算。"
-      : "当前航次未选择本港代理，请点击「＋ 添加收费项」手动录入，或先在「本港代理/服务商维护」中维护价格表并在本航次勾选服务商。");
-  var curSel = '<div class="q-fxgroup">'+
-    '<span class="q-curwrap">Currency '+
-      '<select id="quote-cur" onchange="setQuoteCurrency(this.value)">'+
-        ['CNY','USD'].map(function(c){ return '<option value="'+c+'"'+(quoteCurrency===c?' selected':'')+'>'+c+'</option>'; }).join('')+
-      '</select></span>'+
-    
-    '<span class="q-fxwrap">Ex. Rate (CNY/USD) '+
-      '<input id="quote-fx" type="text" inputmode="decimal" placeholder="如 6.70" value="'+
-        esc(quoteFxRate==null?"":quoteFxRate)+'" oninput="updQuoteFx(this.value)"></span>'+
-  '</div>';
+  var hint = quoteReadOnly
+    ? "该航次已「离港结算」，报价单/账单仅供查看，不能修改。可打印 QUOTATION 或 INVOICE。"
+    : (saved
+      ? "已载入保存过的报价单（编号 " + esc(saved.no||"") + "）；修改后点上方「💾 保存」更新，随航次存库。"
+      : (agent
+        ? "已按该本港代理维护的「对外报价」载入收费项；勾选需计入的项（取消勾选即排除），可填写数量（留空按 1 计）、单价、内部成本，修改后点上方「💾 保存」，详情页毛利按此核算。"
+        : "当前航次未选择本港代理，请点击「＋ 添加收费项」手动录入，或先在「本港代理/服务商维护」中维护价格表并在本航次勾选服务商。"));
+  var curSel = quoteReadOnly
+    ? '<div class="q-fxgroup"><span class="q-curwrap">Currency <b>'+esc(quoteCurrency)+'</b></span>'+
+      '<span class="q-fxwrap">Ex. Rate (CNY/USD) <b>'+esc(quoteFxRate||"—")+'</b></span></div>'
+    : '<div class="q-fxgroup">'+
+      '<span class="q-curwrap">Currency '+
+        '<select id="quote-cur" onchange="setQuoteCurrency(this.value)">'+
+          ['CNY','USD'].map(function(c){ return '<option value="'+c+'"'+(quoteCurrency===c?' selected':'')+'>'+c+'</option>'; }).join('')+
+        '</select></span>'+
+      
+      '<span class="q-fxwrap">Ex. Rate (CNY/USD) '+
+        '<input id="quote-fx" type="text" inputmode="decimal" placeholder="如 6.70" value="'+
+          esc(quoteFxRate==null?"":quoteFxRate)+'" oninput="updQuoteFx(this.value)"></span>'+
+    '</div>';
   var html = tpl("quote", {
     logo: ANSUD_LOGO,
     contact: letterheadContact(),
@@ -3664,13 +3875,19 @@ function generateQuote(){
     particulars: qline("Vessel Name", s.en)+qline("IMO", s.imo)+qline("Port of Call", s.port)
   });
   document.getElementById("quote-body").innerHTML = html;
+  
+  var saveBtn = document.getElementById("quote-save-btn");
+  if(saveBtn) saveBtn.classList.toggle("hidden", quoteReadOnly);
+  var qm = document.getElementById("quote-mask");
+  if(qm) qm.classList.toggle("q-ro", quoteReadOnly);
   buildQuoteFeeRows();
   renderQuoteTotal();
   renderQuoteDocBar();
-  document.getElementById("quote-mask").classList.remove("hidden");
+  qm.classList.remove("hidden");
 }
 
 function saveQuote(){
+  if(quoteLocked()){ toast("该航次已结算，报价单只读"); return; }
   var s = data.find(function(x){return x.id===currentId;}); if(!s) return;
   
   qDocMeta(quoteActiveDoc).cur = quoteCurrency;
@@ -3787,8 +4004,9 @@ document.addEventListener("click", function(e){
   box.classList.add("hidden");
 }, true);
 
-function updQuoteFx(v){ quoteFxRate = (v||"").trim(); qDocMeta(quoteActiveDoc).fx = quoteFxRate; renderQuoteTotal(); }
+function updQuoteFx(v){ if(quoteLocked()) return; quoteFxRate = (v||"").trim(); qDocMeta(quoteActiveDoc).fx = quoteFxRate; renderQuoteTotal(); }
 function addQuoteItemFromPrice(){
+  if(quoteLocked()) return;
   if(!qPickSel.length){ toast("请先勾选要添加的收费项"); return; }
   var added = 0, lastName = "";
   
@@ -4100,7 +4318,7 @@ function modalInput(f){
     var aopts=(typeof f.opts==="function")?f.opts():(f.opts||[]);
     var h = buildSelect("f-"+f.key, aopts, "");
     
-    if(f.key==="principal") h = h.replace("<select ", "<select onchange=\"syncPrincipalType(this.value,'f')\" ");
+    if(f.key==="principal") h = h.replace("<select ", "<select onchange=\"syncPrincipalType(this.value,'f');syncPrincipalContacts(this.value,'f')\" ");
     return h;
   }
   if(f.type==="multiselect") return multiSelHTML("f-"+f.key, (typeof f.opts==="function")?f.opts():(f.opts||[]), []);
@@ -4125,6 +4343,8 @@ function openModal(){
   html += blockShell("📋 船舶航次信息","Voyage Information", voyageFields.map(modalField).join(''));
   html += '<div class="block"><div class="block-h">📝 待办事项 <span class="en">To-do List</span></div><div class="block-b" id="modal-todos"></div></div>';
   document.getElementById("modal-body").innerHTML = html;
+  
+  syncPrincipalContacts("", "f");
   renderModalTodos();
   autoGrowAllTA(document.getElementById("modal-body"));
   document.getElementById("mask").classList.remove("hidden");
@@ -4135,6 +4355,25 @@ function syncPrincipalType(name, pfx){
   if(!el) return;
   var t = principalTypeOf(name);
   if(t) el.value = t;
+}
+
+function currentPrincipalValue(){
+  var f=document.getElementById("f-principal");
+  if(f && f.value) return f.value;
+  var d=document.getElementById("d-principal");
+  if(d && d.value) return d.value;
+  return "";
+}
+
+function syncPrincipalContacts(name, pfx){
+  var sel=document.getElementById((pfx||"f")+"-principalContact");
+  if(!sel) return;
+  var opts=principalContactOpts(name);
+  var keep=sel.value;
+  sel.innerHTML=opts.map(function(o){ return '<option value="'+esc(o.v)+'">'+esc(o.t)+'</option>'; }).join("");
+  
+  var exists=opts.some(function(o){return o.v===keep;});
+  sel.value=exists?keep:"";
 }
 function prefillFromVessel(){
   basicFields.forEach(function(f){ var el=document.getElementById("f-"+f.key); if(el) el.textContent="—"; });
@@ -4982,7 +5221,7 @@ function saveNew(){
     loa:v.loa||"", beam:v.beam||"", nt:v.nt||"",
     vesselId:String(v.id),
     status:val("f-status"),
-    principal:val("f-principal"), principalType:val("f-principalType"),
+    principal:val("f-principal"), principalContact:val("f-principalContact"), principalType:val("f-principalType"),
     localAgent:val("f-localAgent"), port:val("f-port"),
     voy:val("f-voy"), berth:val("f-berth"),
     providers:multiSelVal("f-providers"),
@@ -4990,7 +5229,9 @@ function saveNew(){
     todos:newTodos.filter(todoHasContent).map(serializeTodo)
   };
   obj.id = data.length? Math.max.apply(null,data.map(function(x){return x.id;}))+1 : 1;
-  data.push(obj); save(data); closeModal(); refresh(); toast("已新增");
+  
+  obj.quote = {no: makeQuoteNo(obj.id)};
+  data.push(obj); save(data); closeModal(); refresh(); toast("已新增，编号 "+obj.quote.no);
 }
 
 
